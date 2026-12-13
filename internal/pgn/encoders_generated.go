@@ -2096,7 +2096,7 @@ func EncodeBepMarineCzoneCircuitStatus(p *publicpgn.BepMarineCzoneCircuitStatus,
     if err != nil {
         return nil, err
     }
-    err = stream.writeBinary(p.Bitmap, 32, 32 )
+    err = stream.putNumberRaw(uint64(p.Bitmap), 32, 32)
     if err != nil {
         return nil, err
     }
@@ -2552,7 +2552,7 @@ func EncodeSeatalkAlarm(p *publicpgn.SeatalkAlarm, stream *DataStream) (*publicp
     if err != nil {
         return nil, err
     }
-    err = stream.writeBinary(p.AlarmPriority, 16, 48 )
+    err = WriteRaw(stream, p.AlarmPriority, &fieldSpec_SeatalkAlarm_AlarmPriority)
     if err != nil {
         return nil, err
     }
@@ -3380,7 +3380,7 @@ func EncodeBepMarineCzone65301(p *publicpgn.BepMarineCzone65301, stream *DataStr
     if err != nil {
         return nil, err
     }
-    err = stream.writeBinary(p.StatusBitmap, 32, 32 )
+    err = stream.putNumberRaw(uint64(p.StatusBitmap), 32, 32)
     if err != nil {
         return nil, err
     }
@@ -4942,7 +4942,7 @@ func EncodeSeatalkPilotMode(p *publicpgn.SeatalkPilotMode, stream *DataStream) (
     if err != nil {
         return nil, err
     }
-    err = stream.writeBinary(p.SubMode, 16, 32 )
+    err = WriteRaw(stream, p.SubMode, &fieldSpec_SeatalkPilotMode_SubMode)
     if err != nil {
         return nil, err
     }
@@ -6768,7 +6768,7 @@ func EncodeSeatalk1PilotMode(p *publicpgn.Seatalk1PilotMode, stream *DataStream)
     if err != nil {
         return nil, err
     }
-    err = stream.writeBinary(p.PilotModeData, 8, 80 )
+    err = WriteRaw(stream, p.PilotModeData, &fieldSpec_Seatalk1PilotMode_PilotModeData)
     if err != nil {
         return nil, err
     }
@@ -12001,7 +12001,7 @@ func EncodeWindlassControlStatus(p *publicpgn.WindlassControlStatus, stream *Dat
     if err != nil {
         return nil, err
     }
-    err = stream.writeBinary(p.SpeedControl, 8, 24 )
+    err = WriteRaw(stream, p.SpeedControl, &fieldSpec_WindlassControlStatus_SpeedControl)
     if err != nil {
         return nil, err
     }
@@ -20549,6 +20549,10 @@ func EncodeFurunoSensorSetup(p *publicpgn.FurunoSensorSetup, stream *DataStream)
     if err != nil {
         return nil, err
     }
+    err = stream.writeSpare(16, 224)
+    if err != nil {
+        return nil, err
+    }
     if p.Info.PGN == 0 {
         p.Info.PGN = 130818
     }
@@ -21082,6 +21086,10 @@ func EncodeFusionVersions(p *publicpgn.FusionVersions, stream *DataStream) (*pub
         return nil, err
     }
     err = WriteRaw(stream, p.BuildNumber, &fieldSpec_FusionVersions_BuildNumber)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.writeSpare(8, 88)
     if err != nil {
         return nil, err
     }
@@ -21721,6 +21729,10 @@ func EncodeFusionTrackPosition(p *publicpgn.FusionTrackPosition, stream *DataStr
         return nil, err
     }
     err = WriteScaled(stream, p.Progress, &fieldSpec_FusionTrackPosition_Progress)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.writeSpare(8, 64)
     if err != nil {
         return nil, err
     }
@@ -23696,8 +23708,8 @@ func EncodeNavicoUdbDatabaseShortReport5(p *publicpgn.NavicoUdbDatabaseShortRepo
     return &p.Info, err
 }
 
-// EncodeNavicoUdbDatabaseObjectDump encodes a NavicoUdbDatabaseObjectDump struct to NMEA 2000 wire format
-func EncodeNavicoUdbDatabaseObjectDump(p *publicpgn.NavicoUdbDatabaseObjectDump, stream *DataStream) (*publicpgn.MessageInfo, error) {
+// EncodeNavicoUdbDatabaseSettingsDump encodes a NavicoUdbDatabaseSettingsDump struct to NMEA 2000 wire format
+func EncodeNavicoUdbDatabaseSettingsDump(p *publicpgn.NavicoUdbDatabaseSettingsDump, stream *DataStream) (*publicpgn.MessageInfo, error) {
 	var err error
     err = stream.putNumberRaw(uint64(p.ManufacturerCode), 11, 0)
     if err != nil {
@@ -23711,11 +23723,11 @@ func EncodeNavicoUdbDatabaseObjectDump(p *publicpgn.NavicoUdbDatabaseObjectDump,
     if err != nil {
         return nil, err
     }
-    err = WriteRaw(stream, p.Marker, &fieldSpec_NavicoUdbDatabaseObjectDump_Marker)
+    err = WriteRaw(stream, p.Marker, &fieldSpec_NavicoUdbDatabaseSettingsDump_Marker)
     if err != nil {
         return nil, err
     }
-    err = WriteRaw(stream, p.Command, &fieldSpec_NavicoUdbDatabaseObjectDump_Command)
+    err = WriteRaw(stream, p.Command, &fieldSpec_NavicoUdbDatabaseSettingsDump_Command)
     if err != nil {
         return nil, err
     }
@@ -23723,19 +23735,19 @@ func EncodeNavicoUdbDatabaseObjectDump(p *publicpgn.NavicoUdbDatabaseObjectDump,
     if err != nil {
         return nil, err
     }
-    err = WriteRaw(stream, p.Address, &fieldSpec_NavicoUdbDatabaseObjectDump_Address)
+    err = WriteRaw(stream, p.Address, &fieldSpec_NavicoUdbDatabaseSettingsDump_Address)
     if err != nil {
         return nil, err
     }
-    err = WriteRaw(stream, p.Section, &fieldSpec_NavicoUdbDatabaseObjectDump_Section)
+    err = WriteRaw(stream, p.Section, &fieldSpec_NavicoUdbDatabaseSettingsDump_Section)
     if err != nil {
         return nil, err
     }
-    err = WriteRaw(stream, p.Item, &fieldSpec_NavicoUdbDatabaseObjectDump_Item)
+    err = WriteRaw(stream, p.Item, &fieldSpec_NavicoUdbDatabaseSettingsDump_Item)
     if err != nil {
         return nil, err
     }
-    err = WriteRaw(stream, p.ObjectValue, &fieldSpec_NavicoUdbDatabaseObjectDump_ObjectValue)
+    err = WriteRaw(stream, p.ObjectValue, &fieldSpec_NavicoUdbDatabaseSettingsDump_ObjectValue)
     if err != nil {
         return nil, err
     }
@@ -23743,11 +23755,11 @@ func EncodeNavicoUdbDatabaseObjectDump(p *publicpgn.NavicoUdbDatabaseObjectDump,
     if err != nil {
         return nil, err
     }
-    err = WriteRaw(stream, p.Token, &fieldSpec_NavicoUdbDatabaseObjectDump_Token)
+    err = WriteRaw(stream, p.Token, &fieldSpec_NavicoUdbDatabaseSettingsDump_Token)
     if err != nil {
         return nil, err
     }
-    err = encodeNavicoUdbDatabaseObjectDumpRepeating1(p, stream)
+    err = encodeNavicoUdbDatabaseSettingsDumpRepeating1(p, stream)
     if err != nil {
         return nil, err
     }
@@ -23758,25 +23770,25 @@ func EncodeNavicoUdbDatabaseObjectDump(p *publicpgn.NavicoUdbDatabaseObjectDump,
 
     return &p.Info, err
 }
-func encodeNavicoUdbDatabaseObjectDumpRepeating1(p *publicpgn.NavicoUdbDatabaseObjectDump, stream *DataStream) error {
+func encodeNavicoUdbDatabaseSettingsDumpRepeating1(p *publicpgn.NavicoUdbDatabaseSettingsDump, stream *DataStream) error {
      var err error
 	if len(p.Repeating1) == 0 {
 		return nil
 	}
     for index, _ := range p.Repeating1 {
 		var valueLength uint16
+        err = WriteRaw(stream, p.Repeating1[index].Flag, &fieldSpec_NavicoUdbDatabaseSettingsDump_Flag)
+        if err != nil {
+            return err
+        }
+        err = stream.writeReserved(8, 0)
+        if err != nil {
+            return err
+        }
 		if p.Repeating1[index].Length != nil {
 			valueLength = uint16(*p.Repeating1[index].Length) * 8
 		}
-        err = WriteRaw(stream, p.Repeating1[index].Length, &fieldSpec_NavicoUdbDatabaseObjectDump_Length)
-        if err != nil {
-            return err
-        }
-        err = WriteRaw(stream, p.Repeating1[index].Class, &fieldSpec_NavicoUdbDatabaseObjectDump_Class)
-        if err != nil {
-            return err
-        }
-        err = stream.putNumberRaw(uint64(p.Repeating1[index].DataType), 16, 0)
+        err = WriteRaw(stream, p.Repeating1[index].Length, &fieldSpec_NavicoUdbDatabaseSettingsDump_Length)
         if err != nil {
             return err
         }
@@ -24029,6 +24041,99 @@ func EncodeBepMarineProprietaryPgn130822(p *publicpgn.BepMarineProprietaryPgn130
     return &p.Info, err
 }
 
+// EncodeNavicoUdbDatabaseTableDump11 encodes a NavicoUdbDatabaseTableDump11 struct to NMEA 2000 wire format
+func EncodeNavicoUdbDatabaseTableDump11(p *publicpgn.NavicoUdbDatabaseTableDump11, stream *DataStream) (*publicpgn.MessageInfo, error) {
+	var err error
+    err = stream.putNumberRaw(uint64(p.ManufacturerCode), 11, 0)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.writeReserved(2, 11)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.putNumberRaw(uint64(p.IndustryCode), 3, 13)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Marker, &fieldSpec_NavicoUdbDatabaseTableDump11_Marker)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Command, &fieldSpec_NavicoUdbDatabaseTableDump11_Command)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.writeReserved(2, 30)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Address, &fieldSpec_NavicoUdbDatabaseTableDump11_Address)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Section, &fieldSpec_NavicoUdbDatabaseTableDump11_Section)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Item, &fieldSpec_NavicoUdbDatabaseTableDump11_Item)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.ObjectValue, &fieldSpec_NavicoUdbDatabaseTableDump11_ObjectValue)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.writeBinary(p.Sub, 24, 72 )
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Token, &fieldSpec_NavicoUdbDatabaseTableDump11_Token)
+    if err != nil {
+        return nil, err
+    }
+    err = encodeNavicoUdbDatabaseTableDump11Repeating1(p, stream)
+    if err != nil {
+        return nil, err
+    }
+    if p.Info.PGN == 0 {
+        p.Info.PGN = 130822
+    }
+    p.Info.Timestamp = time.Now()
+
+    return &p.Info, err
+}
+func encodeNavicoUdbDatabaseTableDump11Repeating1(p *publicpgn.NavicoUdbDatabaseTableDump11, stream *DataStream) error {
+     var err error
+	if len(p.Repeating1) == 0 {
+		return nil
+	}
+    for index, _ := range p.Repeating1 {
+        childCount := uint64(len(p.Repeating1[index].Repeating2))
+        if count := p.Repeating1[index].Count; count != nil && uint64(*count) != childCount {
+            return fmt.Errorf("NavicoUdbDatabaseTableDump11-Count: count %d does not match %d nested records", *count, childCount)
+        }
+        countSpec := &fieldSpec_NavicoUdbDatabaseTableDump11_Count
+        if childCount > countSpec.MaxRawValue {
+            return fmt.Errorf("NavicoUdbDatabaseTableDump11-Count: %d nested records exceed field range", childCount)
+        }
+        if err := WriteRaw(stream, &childCount, countSpec); err != nil {
+            return err
+        }
+        for childIndex := range p.Repeating1[index].Repeating2 {
+            err = WriteRaw(stream, p.Repeating1[index].Repeating2[childIndex].Length, &fieldSpec_NavicoUdbDatabaseTableDump11_Length)
+            if err != nil {
+                return err
+            }
+            err = stream.writeFloat32(p.Repeating1[index].Repeating2[childIndex].Value, 32, 0, 0)
+            if err != nil {
+                return err
+            }
+        }
+    }
+    return nil
+}
+
 // EncodeMercuryEngineTelemetryLowSpeed encodes a MercuryEngineTelemetryLowSpeed struct to NMEA 2000 wire format
 func EncodeMercuryEngineTelemetryLowSpeed(p *publicpgn.MercuryEngineTelemetryLowSpeed, stream *DataStream) (*publicpgn.MessageInfo, error) {
 	var err error
@@ -24074,6 +24179,563 @@ func EncodeMercuryEngineTelemetryLowSpeed(p *publicpgn.MercuryEngineTelemetryLow
     p.Info.Timestamp = time.Now()
 
     return &p.Info, err
+}
+
+// EncodeNavicoUdbDatabaseTableDump12 encodes a NavicoUdbDatabaseTableDump12 struct to NMEA 2000 wire format
+func EncodeNavicoUdbDatabaseTableDump12(p *publicpgn.NavicoUdbDatabaseTableDump12, stream *DataStream) (*publicpgn.MessageInfo, error) {
+	var err error
+    err = stream.putNumberRaw(uint64(p.ManufacturerCode), 11, 0)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.writeReserved(2, 11)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.putNumberRaw(uint64(p.IndustryCode), 3, 13)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Marker, &fieldSpec_NavicoUdbDatabaseTableDump12_Marker)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Command, &fieldSpec_NavicoUdbDatabaseTableDump12_Command)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.writeReserved(2, 30)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Address, &fieldSpec_NavicoUdbDatabaseTableDump12_Address)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Section, &fieldSpec_NavicoUdbDatabaseTableDump12_Section)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Item, &fieldSpec_NavicoUdbDatabaseTableDump12_Item)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.ObjectValue, &fieldSpec_NavicoUdbDatabaseTableDump12_ObjectValue)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.writeBinary(p.Sub, 24, 72 )
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Token, &fieldSpec_NavicoUdbDatabaseTableDump12_Token)
+    if err != nil {
+        return nil, err
+    }
+    err = encodeNavicoUdbDatabaseTableDump12Repeating1(p, stream)
+    if err != nil {
+        return nil, err
+    }
+    if p.Info.PGN == 0 {
+        p.Info.PGN = 130822
+    }
+    p.Info.Timestamp = time.Now()
+
+    return &p.Info, err
+}
+func encodeNavicoUdbDatabaseTableDump12Repeating1(p *publicpgn.NavicoUdbDatabaseTableDump12, stream *DataStream) error {
+     var err error
+	if len(p.Repeating1) == 0 {
+		return nil
+	}
+    for index, _ := range p.Repeating1 {
+        childCount := uint64(len(p.Repeating1[index].Repeating2))
+        if count := p.Repeating1[index].Count; count != nil && uint64(*count) != childCount {
+            return fmt.Errorf("NavicoUdbDatabaseTableDump12-Count: count %d does not match %d nested records", *count, childCount)
+        }
+        countSpec := &fieldSpec_NavicoUdbDatabaseTableDump12_Count
+        if childCount > countSpec.MaxRawValue {
+            return fmt.Errorf("NavicoUdbDatabaseTableDump12-Count: %d nested records exceed field range", childCount)
+        }
+        if err := WriteRaw(stream, &childCount, countSpec); err != nil {
+            return err
+        }
+        for childIndex := range p.Repeating1[index].Repeating2 {
+            err = WriteRaw(stream, p.Repeating1[index].Repeating2[childIndex].Length, &fieldSpec_NavicoUdbDatabaseTableDump12_Length)
+            if err != nil {
+                return err
+            }
+            err = stream.writeFloat32(p.Repeating1[index].Repeating2[childIndex].Value, 32, 0, 0)
+            if err != nil {
+                return err
+            }
+        }
+    }
+    return nil
+}
+
+// EncodeNavicoUdbDatabaseTableDump13 encodes a NavicoUdbDatabaseTableDump13 struct to NMEA 2000 wire format
+func EncodeNavicoUdbDatabaseTableDump13(p *publicpgn.NavicoUdbDatabaseTableDump13, stream *DataStream) (*publicpgn.MessageInfo, error) {
+	var err error
+    err = stream.putNumberRaw(uint64(p.ManufacturerCode), 11, 0)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.writeReserved(2, 11)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.putNumberRaw(uint64(p.IndustryCode), 3, 13)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Marker, &fieldSpec_NavicoUdbDatabaseTableDump13_Marker)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Command, &fieldSpec_NavicoUdbDatabaseTableDump13_Command)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.writeReserved(2, 30)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Address, &fieldSpec_NavicoUdbDatabaseTableDump13_Address)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Section, &fieldSpec_NavicoUdbDatabaseTableDump13_Section)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Item, &fieldSpec_NavicoUdbDatabaseTableDump13_Item)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.ObjectValue, &fieldSpec_NavicoUdbDatabaseTableDump13_ObjectValue)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.writeBinary(p.Sub, 24, 72 )
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Token, &fieldSpec_NavicoUdbDatabaseTableDump13_Token)
+    if err != nil {
+        return nil, err
+    }
+    err = encodeNavicoUdbDatabaseTableDump13Repeating1(p, stream)
+    if err != nil {
+        return nil, err
+    }
+    if p.Info.PGN == 0 {
+        p.Info.PGN = 130822
+    }
+    p.Info.Timestamp = time.Now()
+
+    return &p.Info, err
+}
+func encodeNavicoUdbDatabaseTableDump13Repeating1(p *publicpgn.NavicoUdbDatabaseTableDump13, stream *DataStream) error {
+     var err error
+	if len(p.Repeating1) == 0 {
+		return nil
+	}
+    for index, _ := range p.Repeating1 {
+        childCount := uint64(len(p.Repeating1[index].Repeating2))
+        if count := p.Repeating1[index].Count; count != nil && uint64(*count) != childCount {
+            return fmt.Errorf("NavicoUdbDatabaseTableDump13-Count: count %d does not match %d nested records", *count, childCount)
+        }
+        countSpec := &fieldSpec_NavicoUdbDatabaseTableDump13_Count
+        if childCount > countSpec.MaxRawValue {
+            return fmt.Errorf("NavicoUdbDatabaseTableDump13-Count: %d nested records exceed field range", childCount)
+        }
+        if err := WriteRaw(stream, &childCount, countSpec); err != nil {
+            return err
+        }
+        for childIndex := range p.Repeating1[index].Repeating2 {
+            err = WriteRaw(stream, p.Repeating1[index].Repeating2[childIndex].Length, &fieldSpec_NavicoUdbDatabaseTableDump13_Length)
+            if err != nil {
+                return err
+            }
+            err = stream.writeFloat32(p.Repeating1[index].Repeating2[childIndex].Value, 32, 0, 0)
+            if err != nil {
+                return err
+            }
+        }
+    }
+    return nil
+}
+
+// EncodeNavicoUdbDatabaseTableDump14 encodes a NavicoUdbDatabaseTableDump14 struct to NMEA 2000 wire format
+func EncodeNavicoUdbDatabaseTableDump14(p *publicpgn.NavicoUdbDatabaseTableDump14, stream *DataStream) (*publicpgn.MessageInfo, error) {
+	var err error
+    err = stream.putNumberRaw(uint64(p.ManufacturerCode), 11, 0)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.writeReserved(2, 11)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.putNumberRaw(uint64(p.IndustryCode), 3, 13)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Marker, &fieldSpec_NavicoUdbDatabaseTableDump14_Marker)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Command, &fieldSpec_NavicoUdbDatabaseTableDump14_Command)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.writeReserved(2, 30)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Address, &fieldSpec_NavicoUdbDatabaseTableDump14_Address)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Section, &fieldSpec_NavicoUdbDatabaseTableDump14_Section)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Item, &fieldSpec_NavicoUdbDatabaseTableDump14_Item)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.ObjectValue, &fieldSpec_NavicoUdbDatabaseTableDump14_ObjectValue)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.writeBinary(p.Sub, 24, 72 )
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Token, &fieldSpec_NavicoUdbDatabaseTableDump14_Token)
+    if err != nil {
+        return nil, err
+    }
+    err = encodeNavicoUdbDatabaseTableDump14Repeating1(p, stream)
+    if err != nil {
+        return nil, err
+    }
+    if p.Info.PGN == 0 {
+        p.Info.PGN = 130822
+    }
+    p.Info.Timestamp = time.Now()
+
+    return &p.Info, err
+}
+func encodeNavicoUdbDatabaseTableDump14Repeating1(p *publicpgn.NavicoUdbDatabaseTableDump14, stream *DataStream) error {
+     var err error
+	if len(p.Repeating1) == 0 {
+		return nil
+	}
+    for index, _ := range p.Repeating1 {
+        childCount := uint64(len(p.Repeating1[index].Repeating2))
+        if count := p.Repeating1[index].Count; count != nil && uint64(*count) != childCount {
+            return fmt.Errorf("NavicoUdbDatabaseTableDump14-Count: count %d does not match %d nested records", *count, childCount)
+        }
+        countSpec := &fieldSpec_NavicoUdbDatabaseTableDump14_Count
+        if childCount > countSpec.MaxRawValue {
+            return fmt.Errorf("NavicoUdbDatabaseTableDump14-Count: %d nested records exceed field range", childCount)
+        }
+        if err := WriteRaw(stream, &childCount, countSpec); err != nil {
+            return err
+        }
+        for childIndex := range p.Repeating1[index].Repeating2 {
+            err = WriteRaw(stream, p.Repeating1[index].Repeating2[childIndex].Length, &fieldSpec_NavicoUdbDatabaseTableDump14_Length)
+            if err != nil {
+                return err
+            }
+            err = stream.writeFloat32(p.Repeating1[index].Repeating2[childIndex].Value, 32, 0, 0)
+            if err != nil {
+                return err
+            }
+        }
+    }
+    return nil
+}
+
+// EncodeNavicoUdbDatabaseTableDump15 encodes a NavicoUdbDatabaseTableDump15 struct to NMEA 2000 wire format
+func EncodeNavicoUdbDatabaseTableDump15(p *publicpgn.NavicoUdbDatabaseTableDump15, stream *DataStream) (*publicpgn.MessageInfo, error) {
+	var err error
+    err = stream.putNumberRaw(uint64(p.ManufacturerCode), 11, 0)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.writeReserved(2, 11)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.putNumberRaw(uint64(p.IndustryCode), 3, 13)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Marker, &fieldSpec_NavicoUdbDatabaseTableDump15_Marker)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Command, &fieldSpec_NavicoUdbDatabaseTableDump15_Command)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.writeReserved(2, 30)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Address, &fieldSpec_NavicoUdbDatabaseTableDump15_Address)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Section, &fieldSpec_NavicoUdbDatabaseTableDump15_Section)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Item, &fieldSpec_NavicoUdbDatabaseTableDump15_Item)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.ObjectValue, &fieldSpec_NavicoUdbDatabaseTableDump15_ObjectValue)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.writeBinary(p.Sub, 24, 72 )
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Token, &fieldSpec_NavicoUdbDatabaseTableDump15_Token)
+    if err != nil {
+        return nil, err
+    }
+    err = encodeNavicoUdbDatabaseTableDump15Repeating1(p, stream)
+    if err != nil {
+        return nil, err
+    }
+    if p.Info.PGN == 0 {
+        p.Info.PGN = 130822
+    }
+    p.Info.Timestamp = time.Now()
+
+    return &p.Info, err
+}
+func encodeNavicoUdbDatabaseTableDump15Repeating1(p *publicpgn.NavicoUdbDatabaseTableDump15, stream *DataStream) error {
+     var err error
+	if len(p.Repeating1) == 0 {
+		return nil
+	}
+    for index, _ := range p.Repeating1 {
+        childCount := uint64(len(p.Repeating1[index].Repeating2))
+        if count := p.Repeating1[index].Count; count != nil && uint64(*count) != childCount {
+            return fmt.Errorf("NavicoUdbDatabaseTableDump15-Count: count %d does not match %d nested records", *count, childCount)
+        }
+        countSpec := &fieldSpec_NavicoUdbDatabaseTableDump15_Count
+        if childCount > countSpec.MaxRawValue {
+            return fmt.Errorf("NavicoUdbDatabaseTableDump15-Count: %d nested records exceed field range", childCount)
+        }
+        if err := WriteRaw(stream, &childCount, countSpec); err != nil {
+            return err
+        }
+        for childIndex := range p.Repeating1[index].Repeating2 {
+            err = WriteRaw(stream, p.Repeating1[index].Repeating2[childIndex].Length, &fieldSpec_NavicoUdbDatabaseTableDump15_Length)
+            if err != nil {
+                return err
+            }
+            err = stream.writeFloat32(p.Repeating1[index].Repeating2[childIndex].Value, 32, 0, 0)
+            if err != nil {
+                return err
+            }
+        }
+    }
+    return nil
+}
+
+// EncodeNavicoUdbDatabaseTableDump18 encodes a NavicoUdbDatabaseTableDump18 struct to NMEA 2000 wire format
+func EncodeNavicoUdbDatabaseTableDump18(p *publicpgn.NavicoUdbDatabaseTableDump18, stream *DataStream) (*publicpgn.MessageInfo, error) {
+	var err error
+    err = stream.putNumberRaw(uint64(p.ManufacturerCode), 11, 0)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.writeReserved(2, 11)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.putNumberRaw(uint64(p.IndustryCode), 3, 13)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Marker, &fieldSpec_NavicoUdbDatabaseTableDump18_Marker)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Command, &fieldSpec_NavicoUdbDatabaseTableDump18_Command)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.writeReserved(2, 30)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Address, &fieldSpec_NavicoUdbDatabaseTableDump18_Address)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Section, &fieldSpec_NavicoUdbDatabaseTableDump18_Section)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Item, &fieldSpec_NavicoUdbDatabaseTableDump18_Item)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.ObjectValue, &fieldSpec_NavicoUdbDatabaseTableDump18_ObjectValue)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.writeBinary(p.Sub, 24, 72 )
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Token, &fieldSpec_NavicoUdbDatabaseTableDump18_Token)
+    if err != nil {
+        return nil, err
+    }
+    err = encodeNavicoUdbDatabaseTableDump18Repeating1(p, stream)
+    if err != nil {
+        return nil, err
+    }
+    if p.Info.PGN == 0 {
+        p.Info.PGN = 130822
+    }
+    p.Info.Timestamp = time.Now()
+
+    return &p.Info, err
+}
+func encodeNavicoUdbDatabaseTableDump18Repeating1(p *publicpgn.NavicoUdbDatabaseTableDump18, stream *DataStream) error {
+     var err error
+	if len(p.Repeating1) == 0 {
+		return nil
+	}
+    for index, _ := range p.Repeating1 {
+        childCount := uint64(len(p.Repeating1[index].Repeating2))
+        if count := p.Repeating1[index].Count; count != nil && uint64(*count) != childCount {
+            return fmt.Errorf("NavicoUdbDatabaseTableDump18-Count: count %d does not match %d nested records", *count, childCount)
+        }
+        countSpec := &fieldSpec_NavicoUdbDatabaseTableDump18_Count
+        if childCount > countSpec.MaxRawValue {
+            return fmt.Errorf("NavicoUdbDatabaseTableDump18-Count: %d nested records exceed field range", childCount)
+        }
+        if err := WriteRaw(stream, &childCount, countSpec); err != nil {
+            return err
+        }
+        for childIndex := range p.Repeating1[index].Repeating2 {
+            err = WriteRaw(stream, p.Repeating1[index].Repeating2[childIndex].Length, &fieldSpec_NavicoUdbDatabaseTableDump18_Length)
+            if err != nil {
+                return err
+            }
+            err = stream.writeFloat32(p.Repeating1[index].Repeating2[childIndex].Value, 32, 0, 0)
+            if err != nil {
+                return err
+            }
+        }
+    }
+    return nil
+}
+
+// EncodeNavicoUdbDatabaseObjectDump encodes a NavicoUdbDatabaseObjectDump struct to NMEA 2000 wire format
+func EncodeNavicoUdbDatabaseObjectDump(p *publicpgn.NavicoUdbDatabaseObjectDump, stream *DataStream) (*publicpgn.MessageInfo, error) {
+	var err error
+    err = stream.putNumberRaw(uint64(p.ManufacturerCode), 11, 0)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.writeReserved(2, 11)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.putNumberRaw(uint64(p.IndustryCode), 3, 13)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Marker, &fieldSpec_NavicoUdbDatabaseObjectDump_Marker)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Command, &fieldSpec_NavicoUdbDatabaseObjectDump_Command)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.writeReserved(2, 30)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Address, &fieldSpec_NavicoUdbDatabaseObjectDump_Address)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Section, &fieldSpec_NavicoUdbDatabaseObjectDump_Section)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Item, &fieldSpec_NavicoUdbDatabaseObjectDump_Item)
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.ObjectValue, &fieldSpec_NavicoUdbDatabaseObjectDump_ObjectValue)
+    if err != nil {
+        return nil, err
+    }
+    err = stream.writeBinary(p.Sub, 24, 72 )
+    if err != nil {
+        return nil, err
+    }
+    err = WriteRaw(stream, p.Token, &fieldSpec_NavicoUdbDatabaseObjectDump_Token)
+    if err != nil {
+        return nil, err
+    }
+    err = encodeNavicoUdbDatabaseObjectDumpRepeating1(p, stream)
+    if err != nil {
+        return nil, err
+    }
+    if p.Info.PGN == 0 {
+        p.Info.PGN = 130822
+    }
+    p.Info.Timestamp = time.Now()
+
+    return &p.Info, err
+}
+func encodeNavicoUdbDatabaseObjectDumpRepeating1(p *publicpgn.NavicoUdbDatabaseObjectDump, stream *DataStream) error {
+     var err error
+	if len(p.Repeating1) == 0 {
+		return nil
+	}
+    for index, _ := range p.Repeating1 {
+		var valueLength uint16
+		if p.Repeating1[index].Length != nil {
+			valueLength = uint16(*p.Repeating1[index].Length) * 8
+		}
+        err = WriteRaw(stream, p.Repeating1[index].Length, &fieldSpec_NavicoUdbDatabaseObjectDump_Length)
+        if err != nil {
+            return err
+        }
+        err = WriteRaw(stream, p.Repeating1[index].Class, &fieldSpec_NavicoUdbDatabaseObjectDump_Class)
+        if err != nil {
+            return err
+        }
+        err = stream.putNumberRaw(uint64(p.Repeating1[index].DataType), 16, 0)
+        if err != nil {
+            return err
+        }
+        err = stream.writeBinary(p.Repeating1[index].Value, valueLength, 0)
+        if err != nil {
+            return err
+        }
+    }
+    return nil
 }
 
 // EncodeMaretronProprietaryTemperatureHighRange encodes a MaretronProprietaryTemperatureHighRange struct to NMEA 2000 wire format
@@ -25175,15 +25837,15 @@ func EncodeMercuryEngineStatus(p *publicpgn.MercuryEngineStatus, stream *DataStr
     if err != nil {
         return nil, err
     }
-    err = stream.writeBinary(p.SubHelm, 4, 24 )
+    err = WriteRaw(stream, p.SubHelm, &fieldSpec_MercuryEngineStatus_SubHelm)
     if err != nil {
         return nil, err
     }
-    err = stream.writeBinary(p.Helm, 4, 28 )
+    err = WriteRaw(stream, p.Helm, &fieldSpec_MercuryEngineStatus_Helm)
     if err != nil {
         return nil, err
     }
-    err = stream.writeBinary(p.Capabilities, 8, 32 )
+    err = stream.putNumberRaw(uint64(p.Capabilities), 8, 32)
     if err != nil {
         return nil, err
     }

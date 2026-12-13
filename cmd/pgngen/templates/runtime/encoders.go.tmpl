@@ -61,7 +61,7 @@ func Encode{{ $pgn.Id }}(p *publicpgn.{{ $pgn.Id }}, stream *DataStream) (*publi
         return nil, err
     }
     {{- end }}
-    {{- if  (gt .RepeatingFieldSet2StartField 0) }}
+    {{- if and (gt .RepeatingFieldSet2StartField 0) (not .HasNestedRepeating2) }}
     err = encode{{ $pgn.Id }}Repeating2(p, stream)
     if err != nil {
         return nil, err
@@ -110,6 +110,19 @@ func encode{{ .Id }}Repeating1(p *publicpgn.{{ .Id }}, stream *DataStream) error
 			binaryLength = uint16(*p.Repeating1[index].{{.Id}})
 		}
 		{{- end }}
+        {{- if and $pgn.HasNestedRepeating2 (eq .Order $pgn.RepeatingFieldSet2CountField) }}
+        childCount := uint64(len(p.Repeating1[index].Repeating2))
+        if count := p.Repeating1[index].{{ .Id }}; count != nil && uint64(*count) != childCount {
+            return fmt.Errorf("{{ $pgn.Id }}-{{ .Id }}: count %d does not match %d nested records", *count, childCount)
+        }
+        countSpec := {{ fieldSpecRef $pgn.Id .Id }}
+        if childCount > countSpec.MaxRawValue {
+            return fmt.Errorf("{{ $pgn.Id }}-{{ .Id }}: %d nested records exceed field range", childCount)
+        }
+        if err := WriteRaw(stream, &childCount, countSpec); err != nil {
+            return err
+        }
+        {{- else }}
         {{- $func := getFieldSerializer $pgn . "Repeating1[index]." }}
         {{- if ne $func "" }}
         {{ $func }}
@@ -118,12 +131,26 @@ func encode{{ .Id }}Repeating1(p *publicpgn.{{ .Id }}, stream *DataStream) error
         }
         {{- end }}
         {{- end }}
+        {{- end }}
+        {{- if $pgn.HasNestedRepeating2 }}
+        for childIndex := range p.Repeating1[index].Repeating2 {
+            {{- range $pgn.FieldsRepeating2 }}
+            {{- $func := getFieldSerializer $pgn . "Repeating1[index].Repeating2[childIndex]." }}
+            {{- if ne $func "" }}
+            {{ $func }}
+            if err != nil {
+                return err
+            }
+            {{- end }}
+            {{- end }}
+        }
+        {{- end }}
     }
     return nil
 }
 {{- end }}
 
-{{- if gt .RepeatingFieldSet2StartField 0 }}
+{{- if and (gt .RepeatingFieldSet2StartField 0) (not .HasNestedRepeating2) }}
 func encode{{ .Id }}Repeating2(p *publicpgn.{{ .Id }}, stream *DataStream) error {
     var err error
 	{{- $bitLengthFieldOrder :=  $pgn.BitLengthField }}

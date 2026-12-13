@@ -36,7 +36,7 @@ type {{ .Id }} struct {
 	{{- if gt (len .FieldsRepeating1) 0 }}
 	Repeating1 []{{ .Id }}Repeating1
 	{{- end }}
-	{{- if gt (len .FieldsRepeating2) 0 }}
+	{{- if and (gt (len .FieldsRepeating2) 0) (not .HasNestedRepeating2) }}
 	Repeating2 []{{ .Id }}Repeating2
 	{{- end }}
 }
@@ -46,6 +46,9 @@ type {{ .Id }}Repeating1 struct {
 	{{- range .FieldsRepeating1 }}
 	{{- if and (ne .FieldType "RESERVED") (ne .FieldType "SPARE") }}
 	{{ .Id }} {{ convertFieldType . }}	{{- end }}
+	{{- end }}
+	{{- if .HasNestedRepeating2 }}
+	Repeating2 []{{ .Id }}Repeating2
 	{{- end }}
 }
 {{- end }}

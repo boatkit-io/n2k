@@ -2166,10 +2166,10 @@ func EncodeStruct(s any, stream *DataStream) (*publicpgn.MessageInfo, error) {
 		return EncodeNavicoUdbDatabaseShortReport5(p, stream)
 	case publicpgn.NavicoUdbDatabaseShortReport5:
 		return EncodeNavicoUdbDatabaseShortReport5(&p, stream)
-	case *publicpgn.NavicoUdbDatabaseObjectDump:
-		return EncodeNavicoUdbDatabaseObjectDump(p, stream)
-	case publicpgn.NavicoUdbDatabaseObjectDump:
-		return EncodeNavicoUdbDatabaseObjectDump(&p, stream)
+	case *publicpgn.NavicoUdbDatabaseSettingsDump:
+		return EncodeNavicoUdbDatabaseSettingsDump(p, stream)
+	case publicpgn.NavicoUdbDatabaseSettingsDump:
+		return EncodeNavicoUdbDatabaseSettingsDump(&p, stream)
 	case *publicpgn.NavicoUdbDatabaseShortReport7:
 		return EncodeNavicoUdbDatabaseShortReport7(p, stream)
 	case publicpgn.NavicoUdbDatabaseShortReport7:
@@ -2182,10 +2182,38 @@ func EncodeStruct(s any, stream *DataStream) (*publicpgn.MessageInfo, error) {
 		return EncodeBepMarineProprietaryPgn130822(p, stream)
 	case publicpgn.BepMarineProprietaryPgn130822:
 		return EncodeBepMarineProprietaryPgn130822(&p, stream)
+	case *publicpgn.NavicoUdbDatabaseTableDump11:
+		return EncodeNavicoUdbDatabaseTableDump11(p, stream)
+	case publicpgn.NavicoUdbDatabaseTableDump11:
+		return EncodeNavicoUdbDatabaseTableDump11(&p, stream)
 	case *publicpgn.MercuryEngineTelemetryLowSpeed:
 		return EncodeMercuryEngineTelemetryLowSpeed(p, stream)
 	case publicpgn.MercuryEngineTelemetryLowSpeed:
 		return EncodeMercuryEngineTelemetryLowSpeed(&p, stream)
+	case *publicpgn.NavicoUdbDatabaseTableDump12:
+		return EncodeNavicoUdbDatabaseTableDump12(p, stream)
+	case publicpgn.NavicoUdbDatabaseTableDump12:
+		return EncodeNavicoUdbDatabaseTableDump12(&p, stream)
+	case *publicpgn.NavicoUdbDatabaseTableDump13:
+		return EncodeNavicoUdbDatabaseTableDump13(p, stream)
+	case publicpgn.NavicoUdbDatabaseTableDump13:
+		return EncodeNavicoUdbDatabaseTableDump13(&p, stream)
+	case *publicpgn.NavicoUdbDatabaseTableDump14:
+		return EncodeNavicoUdbDatabaseTableDump14(p, stream)
+	case publicpgn.NavicoUdbDatabaseTableDump14:
+		return EncodeNavicoUdbDatabaseTableDump14(&p, stream)
+	case *publicpgn.NavicoUdbDatabaseTableDump15:
+		return EncodeNavicoUdbDatabaseTableDump15(p, stream)
+	case publicpgn.NavicoUdbDatabaseTableDump15:
+		return EncodeNavicoUdbDatabaseTableDump15(&p, stream)
+	case *publicpgn.NavicoUdbDatabaseTableDump18:
+		return EncodeNavicoUdbDatabaseTableDump18(p, stream)
+	case publicpgn.NavicoUdbDatabaseTableDump18:
+		return EncodeNavicoUdbDatabaseTableDump18(&p, stream)
+	case *publicpgn.NavicoUdbDatabaseObjectDump:
+		return EncodeNavicoUdbDatabaseObjectDump(p, stream)
+	case publicpgn.NavicoUdbDatabaseObjectDump:
+		return EncodeNavicoUdbDatabaseObjectDump(&p, stream)
 	case *publicpgn.MaretronProprietaryTemperatureHighRange:
 		return EncodeMaretronProprietaryTemperatureHighRange(p, stream)
 	case publicpgn.MaretronProprietaryTemperatureHighRange:

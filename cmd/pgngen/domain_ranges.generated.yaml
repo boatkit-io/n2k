@@ -1,7 +1,7 @@
 - physicalQuantity: ANGLE
   unit: deg
   signed: true
-  min: -3276.8
+  min: -128
   max: null
 - physicalQuantity: ANGLE
   unit: rad

@@ -41,11 +41,11 @@ const resolution64BitCutoff = 0.0000001
 // MaxPGNLength is the maximum length of a PGN in bytes
 const MaxPGNLength = 223 // 31*7 + 6
 
-const canboatRelease = "v9.2.0"
+const canboatRelease = "v10.0.0"
 
-// canboatRevision is the immutable commit for the Canboat 9.2.0 release.
+// canboatRevision is the immutable commit for the Canboat 10.0.0 release.
 // Use the commit rather than the moving release branch so generation remains reproducible.
-const canboatRevision = "5add9cefe5711d3d3ab600ea4b37caa95a17f2f6"
+const canboatRevision = "17a4eb3436a7903c8e5cfc52b16a9822dd9b62e6"
 
 const canboatCacheName = "canboatjson-" + canboatRelease
 const canboatJSONURL = "https://raw.githubusercontent.com/canboat/canboat/" + canboatRevision + "/docs/canboat.json"
@@ -65,7 +65,9 @@ func main() {
 
 	fmt.Println("Entered Main")
 	builder := newCanboatConverter()
-	builder.fixup()
+	if err := builder.fixup(); err != nil {
+		log.Fatal(err)
+	}
 	builder.filter()
 	builder.validate()
 	builder.write()
@@ -183,10 +185,25 @@ type PGN struct {
 	RepeatingFieldSet2Size       uint8
 	RepeatingFieldSet2StartField uint8
 	RepeatingFieldSet2CountField uint8
+	RepeatingFieldSet2Parent     uint8
 	Fields                       []PGNField
 	FieldsRepeating1             []PGNField
 	FieldsRepeating2             []PGNField
 	AllFields                    []PGNField
+}
+
+// HasNestedRepeating2 reports whether set 2 appears inside each record of set 1.
+func (pgn PGN) HasNestedRepeating2() bool {
+	return pgn.RepeatingFieldSet2Parent == 1
+}
+
+// NestedRepeat2Bits is the fixed width of one child record, as validated during fixup.
+func (pgn PGN) NestedRepeat2Bits() int {
+	bits := 0
+	for _, field := range pgn.FieldsRepeating2 {
+		bits += int(field.BitLength)
+	}
+	return bits
 }
 
 // PGNField describes an individual field in a PGN.
@@ -268,11 +285,11 @@ func (conv *canboatConverter) init() {
 }
 
 // fixup massages the imported data (details in the routines it invokes).
-func (conv *canboatConverter) fixup() {
+func (conv *canboatConverter) fixup() error {
 	conv.buildDomainRanges()
 	conv.fixIDs()
 	conv.fixEnumDefs()
-	conv.fixRepeating()
+	return conv.fixRepeating()
 }
 
 // filter builds side lists for PGNs without Canboat samples and PGNs with incomplete metadata.
@@ -328,6 +345,7 @@ func (conv *canboatConverter) write() {
 	// Template function map
 	funcMap := template.FuncMap{
 		"convertFieldType":                 convertFieldType,
+		"fieldSpecRef":                     fieldSpecRef,
 		"getFieldSerializer":               getFieldSerializer,
 		"getFieldDeserializer":             getFieldDeserializer,
 		"fieldByteCount":                   fieldByteCount,
@@ -666,11 +684,15 @@ func (conv *canboatConverter) fixField(field *PGNField, dedup DeDuper) {
 }
 
 // fixRepeating identifies the range of repeating fields and extracts them to their own slice(s).
-func (builder *canboatConverter) fixRepeating() {
-	for i := range builder.PGNs {
-		pgn := builder.PGNs[i]
-		pgn.AllFields = make([]PGNField, 0)
-		pgn.AllFields = append(pgn.AllFields, pgn.Fields...)
+func (builder *canboatConverter) fixRepeating() error {
+	for _, pgn := range builder.PGNs {
+		pgn.AllFields = append([]PGNField(nil), pgn.Fields...)
+		if pgn.RepeatingFieldSet2Parent != 0 {
+			if err := pgn.splitNestedRepeating(); err != nil {
+				return fmt.Errorf("PGN %d (%s): %w", pgn.PGN, pgn.Id, err)
+			}
+			continue
+		}
 		if pgn.RepeatingFieldSet2Size > 0 { // work back from the end
 			pgn.FieldsRepeating2 = pgn.Fields[pgn.RepeatingFieldSet2StartField-1 : pgn.RepeatingFieldSet2StartField-1+pgn.RepeatingFieldSet2Size]
 			pgn.Fields = pgn.Fields[0 : pgn.RepeatingFieldSet2StartField-1]
@@ -687,6 +709,38 @@ func (builder *canboatConverter) fixRepeating() {
 		}
 	}
 	builder.zeroBitOffsets()
+	return nil
+}
+
+func (pgn *PGN) splitNestedRepeating() error {
+	parentStart := int(pgn.RepeatingFieldSet1StartField) - 1
+	parentEnd := parentStart + int(pgn.RepeatingFieldSet1Size)
+	childStart := int(pgn.RepeatingFieldSet2StartField) - 1
+	childEnd := childStart + int(pgn.RepeatingFieldSet2Size)
+	countIndex := int(pgn.RepeatingFieldSet2CountField) - 1
+
+	// Canboat includes the child fields in the parent size. The actual parent
+	// record ends where the child list starts.
+	if !pgn.HasNestedRepeating2() || parentStart < 0 || childStart <= parentStart ||
+		childEnd <= childStart || parentEnd != childEnd || parentEnd != len(pgn.Fields) ||
+		countIndex < parentStart || countIndex >= childStart {
+		return fmt.Errorf("invalid nested repeating field layout")
+	}
+	count := &pgn.Fields[countIndex]
+	if count.FieldType != "NUMBER" || count.Signed || count.Unit != "" || count.Offset != 0 ||
+		count.BitLength == 0 || count.BitLength > 16 || count.BitLengthVariable ||
+		needsScaling(count) || !isPointerFieldType(count) {
+		return fmt.Errorf("nested repeat count %s must be an unsigned integer field up to 16 bits", count.Id)
+	}
+	for _, field := range pgn.Fields[childStart:childEnd] {
+		if field.BitLength == 0 || field.BitLengthVariable {
+			return fmt.Errorf("nested repeat field %s must have a fixed bit length", field.Id)
+		}
+	}
+	pgn.FieldsRepeating1 = pgn.Fields[parentStart:childStart]
+	pgn.FieldsRepeating2 = pgn.Fields[childStart:childEnd]
+	pgn.Fields = pgn.Fields[:parentStart]
+	return nil
 }
 
 // fixEnumDefs checks that enum names are unique and makes them legal golang identifiers.

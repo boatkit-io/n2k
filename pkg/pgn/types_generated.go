@@ -504,7 +504,7 @@ type BepMarineCzoneCircuitStatus struct {
 	IndustryCode IndustryCodeConst
 	Dipswitch *uint8
 	Type *uint8
-	Bitmap []uint8
+	Bitmap CzoneCircuitBitmapConst
 }
 type YanmarThrottleControl struct {
 	Info MessageInfo
@@ -598,7 +598,7 @@ type SeatalkAlarm struct {
 	AlarmStatus SeatalkAlarmStatusConst
 	AlarmID SeatalkAlarmIDConst
 	AlarmGroup SeatalkAlarmGroupConst
-	AlarmPriority []uint8
+	AlarmPriority *uint16
 }
 type Maretron420Ma struct {
 	Info MessageInfo
@@ -773,7 +773,7 @@ type BepMarineCzone65301 struct {
 	Field1 *uint8
 	Field2 *uint8
 	Field3 *uint8
-	StatusBitmap []uint8
+	StatusBitmap CzoneStatusBitmapConst
 }
 type SimnetApUnknown1 struct {
 	Info MessageInfo
@@ -1103,7 +1103,7 @@ type SeatalkPilotMode struct {
 	ManufacturerCode ManufacturerCodeConst
 	IndustryCode IndustryCodeConst
 	PilotMode SeatalkPilotMode16Const
-	SubMode []uint8
+	SubMode *uint16
 	PilotModeData []uint8
 }
 type LumishoreLightStatus struct {
@@ -1505,7 +1505,7 @@ type Seatalk1PilotMode struct {
 	Unknown1 []uint8
 	PilotMode SeatalkPilotModeConst
 	SubMode *uint8
-	PilotModeData []uint8
+	PilotModeData *int8
 	Unknown2 []uint8
 }
 type Seatalk1PilotHullType struct {
@@ -2717,7 +2717,7 @@ type WindlassControlStatus struct {
 	WindlassDirectionControl WindlassDirectionConst
 	AnchorDockingControl OffOnConst
 	SpeedControlType SpeedTypeConst
-	SpeedControl []uint8
+	SpeedControl *uint8
 	PowerEnable OffOnConst
 	MechanicalLock OffOnConst
 	DeckAndAnchorWash OffOnConst
@@ -5368,7 +5368,7 @@ type NavicoUdbDatabaseShortReport5 struct {
 	Item *uint8
 	Data []uint8
 }
-type NavicoUdbDatabaseObjectDump struct {
+type NavicoUdbDatabaseSettingsDump struct {
 	Info MessageInfo
 	ManufacturerCode ManufacturerCodeConst
 	IndustryCode IndustryCodeConst
@@ -5380,12 +5380,11 @@ type NavicoUdbDatabaseObjectDump struct {
 	ObjectValue *uint16
 	Sub []uint8
 	Token *uint16
-	Repeating1 []NavicoUdbDatabaseObjectDumpRepeating1
+	Repeating1 []NavicoUdbDatabaseSettingsDumpRepeating1
 }
-type NavicoUdbDatabaseObjectDumpRepeating1 struct {
+type NavicoUdbDatabaseSettingsDumpRepeating1 struct {
+	Flag *uint8
 	Length *uint8
-	Class *uint8
-	DataType NavicoDataTypeConst
 	Value []uint8
 }
 type NavicoUdbDatabaseShortReport7 struct {
@@ -5445,6 +5444,28 @@ type BepMarineProprietaryPgn130822 struct {
 	OutputLevel7 *float32
 	OutputUnknownFlags7 []uint8
 }
+type NavicoUdbDatabaseTableDump11 struct {
+	Info MessageInfo
+	ManufacturerCode ManufacturerCodeConst
+	IndustryCode IndustryCodeConst
+	Marker *uint8
+	Command *uint8
+	Address *uint8
+	Section *uint8
+	Item *uint8
+	ObjectValue *uint16
+	Sub []uint8
+	Token *uint16
+	Repeating1 []NavicoUdbDatabaseTableDump11Repeating1
+}
+type NavicoUdbDatabaseTableDump11Repeating1 struct {
+	Count *uint16
+	Repeating2 []NavicoUdbDatabaseTableDump11Repeating2
+}
+type NavicoUdbDatabaseTableDump11Repeating2 struct {
+	Length *uint8
+	Value *float32
+}
 type MercuryEngineTelemetryLowSpeed struct {
 	Info MessageInfo
 	ManufacturerCode ManufacturerCodeConst
@@ -5455,6 +5476,136 @@ type MercuryEngineTelemetryLowSpeed struct {
 	ExhaustGasTemperature *uint16
 	Gpl *uint8
 	EngineState *uint8
+}
+type NavicoUdbDatabaseTableDump12 struct {
+	Info MessageInfo
+	ManufacturerCode ManufacturerCodeConst
+	IndustryCode IndustryCodeConst
+	Marker *uint8
+	Command *uint8
+	Address *uint8
+	Section *uint8
+	Item *uint8
+	ObjectValue *uint16
+	Sub []uint8
+	Token *uint16
+	Repeating1 []NavicoUdbDatabaseTableDump12Repeating1
+}
+type NavicoUdbDatabaseTableDump12Repeating1 struct {
+	Count *uint16
+	Repeating2 []NavicoUdbDatabaseTableDump12Repeating2
+}
+type NavicoUdbDatabaseTableDump12Repeating2 struct {
+	Length *uint8
+	Value *float32
+}
+type NavicoUdbDatabaseTableDump13 struct {
+	Info MessageInfo
+	ManufacturerCode ManufacturerCodeConst
+	IndustryCode IndustryCodeConst
+	Marker *uint8
+	Command *uint8
+	Address *uint8
+	Section *uint8
+	Item *uint8
+	ObjectValue *uint16
+	Sub []uint8
+	Token *uint16
+	Repeating1 []NavicoUdbDatabaseTableDump13Repeating1
+}
+type NavicoUdbDatabaseTableDump13Repeating1 struct {
+	Count *uint16
+	Repeating2 []NavicoUdbDatabaseTableDump13Repeating2
+}
+type NavicoUdbDatabaseTableDump13Repeating2 struct {
+	Length *uint8
+	Value *float32
+}
+type NavicoUdbDatabaseTableDump14 struct {
+	Info MessageInfo
+	ManufacturerCode ManufacturerCodeConst
+	IndustryCode IndustryCodeConst
+	Marker *uint8
+	Command *uint8
+	Address *uint8
+	Section *uint8
+	Item *uint8
+	ObjectValue *uint16
+	Sub []uint8
+	Token *uint16
+	Repeating1 []NavicoUdbDatabaseTableDump14Repeating1
+}
+type NavicoUdbDatabaseTableDump14Repeating1 struct {
+	Count *uint16
+	Repeating2 []NavicoUdbDatabaseTableDump14Repeating2
+}
+type NavicoUdbDatabaseTableDump14Repeating2 struct {
+	Length *uint8
+	Value *float32
+}
+type NavicoUdbDatabaseTableDump15 struct {
+	Info MessageInfo
+	ManufacturerCode ManufacturerCodeConst
+	IndustryCode IndustryCodeConst
+	Marker *uint8
+	Command *uint8
+	Address *uint8
+	Section *uint8
+	Item *uint8
+	ObjectValue *uint16
+	Sub []uint8
+	Token *uint16
+	Repeating1 []NavicoUdbDatabaseTableDump15Repeating1
+}
+type NavicoUdbDatabaseTableDump15Repeating1 struct {
+	Count *uint16
+	Repeating2 []NavicoUdbDatabaseTableDump15Repeating2
+}
+type NavicoUdbDatabaseTableDump15Repeating2 struct {
+	Length *uint8
+	Value *float32
+}
+type NavicoUdbDatabaseTableDump18 struct {
+	Info MessageInfo
+	ManufacturerCode ManufacturerCodeConst
+	IndustryCode IndustryCodeConst
+	Marker *uint8
+	Command *uint8
+	Address *uint8
+	Section *uint8
+	Item *uint8
+	ObjectValue *uint16
+	Sub []uint8
+	Token *uint16
+	Repeating1 []NavicoUdbDatabaseTableDump18Repeating1
+}
+type NavicoUdbDatabaseTableDump18Repeating1 struct {
+	Count *uint16
+	Repeating2 []NavicoUdbDatabaseTableDump18Repeating2
+}
+type NavicoUdbDatabaseTableDump18Repeating2 struct {
+	Length *uint8
+	Value *float32
+}
+type NavicoUdbDatabaseObjectDump struct {
+	Info MessageInfo
+	ManufacturerCode ManufacturerCodeConst
+	IndustryCode IndustryCodeConst
+	Marker *uint8
+	Command *uint8
+	Address *uint8
+	Section *uint8
+	Item *uint8
+	ObjectValue *uint16
+	Sub []uint8
+	Token *uint16
+	Repeating1 []NavicoUdbDatabaseObjectDumpRepeating1
+}
+type NavicoUdbDatabaseObjectDumpRepeating1 struct {
+	Length *uint8
+	Class *uint8
+	DataType NavicoDataTypeConst
+	Value []uint8
 }
 type MaretronProprietaryTemperatureHighRange struct {
 	Info MessageInfo
@@ -5697,9 +5848,9 @@ type MercuryEngineStatus struct {
 	ManufacturerCode ManufacturerCodeConst
 	IndustryCode IndustryCodeConst
 	FieldA []uint8
-	SubHelm []uint8
-	Helm []uint8
-	Capabilities []uint8
+	SubHelm *uint8
+	Helm *uint8
+	Capabilities MercuryEngineCapabilityConst
 }
 type MaretronDometicHvacStatus struct {
 	Info MessageInfo

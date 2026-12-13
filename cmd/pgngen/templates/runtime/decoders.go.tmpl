@@ -25,7 +25,7 @@ func {{ $funcName }}(Info publicpgn.MessageInfo, stream *DataStream) (any, error
     {{- if $config.Repeat1CountField }}
     var repeat1Count uint16 = 0
     {{- end }}
-    {{- if $config.Repeat2CountField }}
+    {{- if and $config.Repeat2CountField (not $pgn.HasNestedRepeating2) }}
     var repeat2Count uint16 = 0
     {{- end }}
     {{- if $config.BitLengthField }}
@@ -55,7 +55,7 @@ func {{ $funcName }}(Info publicpgn.MessageInfo, stream *DataStream) (any, error
             repeat1Count = uint16(*v)
         }
         {{- end }}
-        {{- if and $config.Repeat2 (eq $field.Order $config.Repeat2CountField) }}
+        {{- if and $config.Repeat2 (not $pgn.HasNestedRepeating2) (eq $field.Order $config.Repeat2CountField) }}
         if v != nil {
             repeat2Count = uint16(*v)
         }
@@ -121,6 +121,9 @@ func {{ $funcName }}(Info publicpgn.MessageInfo, stream *DataStream) (any, error
 	{{- end }}
     for {
         var rep publicpgn.{{ .Id }}Repeating1
+        {{- if $pgn.HasNestedRepeating2 }}
+        var childCount uint16
+        {{- end }}
 		{{- if contains $rep1FieldTypes "DYNAMIC_FIELD_LENGTH" }}
         valueLength = 0
 		{{- end }}
@@ -143,6 +146,12 @@ func {{ $funcName }}(Info publicpgn.MessageInfo, stream *DataStream) (any, error
             return nil, fmt.Errorf("parse failed for {{ $pgn.Id }}-{{ .Id }}: %w", err)
         } else {
             rep.{{ .Id }} = {{ if ne (index $funcs 1) "" }}{{ index $funcs 1 }}{{ else }}v{{ end }}
+            {{- if and $pgn.HasNestedRepeating2 (eq .Order $config.Repeat2CountField) }}
+            if v == nil {
+                return nil, fmt.Errorf("missing nested repeat count for {{ $pgn.Id }}-{{ .Id }}")
+            }
+            childCount = uint16(*v)
+            {{- end }}
             {{- if eq .FieldType "DYNAMIC_FIELD_LENGTH" }}
 	            if v != nil {
 	                valueLength = uint16(*v) * 8
@@ -166,6 +175,27 @@ func {{ $funcName }}(Info publicpgn.MessageInfo, stream *DataStream) (any, error
         {{- end }}
 
     {{- end }}
+        {{- if $pgn.HasNestedRepeating2 }}
+        if int(childCount)*{{ $pgn.NestedRepeat2Bits }} > int(stream.remainingLength()) {
+            return nil, fmt.Errorf("parse failed for {{ $pgn.Id }}: truncated nested repeat with %d records", childCount)
+        }
+        for range childCount {
+            var child publicpgn.{{ $pgn.Id }}Repeating2
+            {{- range $pgn.FieldsRepeating2 }}
+            {{- if or (eq .FieldType "RESERVED") (eq .FieldType "SPARE") }}
+            stream.skipBits({{ .BitLength }})
+            {{- else }}
+            {{- $funcs := getFieldDeserializer $pgn . }}
+            if v, err := {{ index $funcs 0 }}; err != nil {
+                return nil, fmt.Errorf("parse failed for {{ $pgn.Id }}-{{ .Id }}: %w", err)
+            } else {
+                child.{{ .Id }} = {{ if ne (index $funcs 1) "" }}{{ index $funcs 1 }}{{ else }}v{{ end }}
+            }
+            {{- end }}
+            {{- end }}
+            rep.Repeating2 = append(rep.Repeating2, child)
+        }
+        {{- end }}
         val.Repeating1 = append(val.Repeating1, rep)
     {{- if $config.Repeat1CountField }}
         repeat1Count--
@@ -182,7 +212,7 @@ func {{ $funcName }}(Info publicpgn.MessageInfo, stream *DataStream) (any, error
      }
      {{- end }}
     {{- end }}
-    {{- if $config.Repeat2 }}
+    {{- if and $config.Repeat2 (not $pgn.HasNestedRepeating2) }}
     val.Repeating2 = make([]publicpgn.{{ .Id }}Repeating2, 0)
     {{- if gt $config.Repeat2CountField 0 }}
     if repeat2Count == 0 {

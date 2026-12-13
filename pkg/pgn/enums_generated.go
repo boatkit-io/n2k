@@ -1667,7 +1667,7 @@ const (
 	ShuntMismatch	CzoneAlarmTypeConst = 48
 	CoolingFanError	CzoneAlarmTypeConst = 49
 	MastershuntFuseBlown	CzoneAlarmTypeConst = 50
-	HighTemperature_2	CzoneAlarmTypeConst = 51
+	HighTemperature51	CzoneAlarmTypeConst = 51
 	OverPressure	CzoneAlarmTypeConst = 52
 	LowPressure	CzoneAlarmTypeConst = 53
 	RapidDeflation	CzoneAlarmTypeConst = 54
@@ -1779,7 +1779,7 @@ func (e CzoneAlarmTypeConst) String() string {
 		case 50:
 			return "Mastershunt Fuse Blown"
 		case 51:
-			return "High Temperature"
+			return "High Temperature (51)"
 		case 52:
 			return "Over Pressure"
 		case 53:
@@ -8786,7 +8786,7 @@ const (
 	GPSAndDGPSInfo	Seatalk1CommandConst = 165
 	UnknownMeaning	Seatalk1CommandConst = 167
 	AlarmOnOffForGuard	Seatalk1CommandConst = 168
-	AlarmOnOffForGuard_2	Seatalk1CommandConst = 171
+	AlarmOnOffForGuard171	Seatalk1CommandConst = 171
 )
 
 func (e Seatalk1CommandConst) GoString() string {return e.String() }
@@ -8909,7 +8909,7 @@ func (e Seatalk1CommandConst) String() string {
 		case 168:
 			return "Alarm ON/OFF for Guard"
 		case 171:
-			return "Alarm ON/OFF for Guard"
+			return "Alarm ON/OFF for Guard (171)"
 default:
 		return fmt.Sprintf("Seatalk1CommandConst(%d)", uint8(e))
 	}
@@ -9323,7 +9323,7 @@ const (
 	CruiseSpeed	SeatalkCommandConst = 8
 	PowerSteerMode	SeatalkCommandConst = 11
 	WindType	SeatalkCommandConst = 15
-	AutoTurn_2	SeatalkCommandConst = 17
+	AutoTurn17	SeatalkCommandConst = 17
 	CalibrationLock	SeatalkCommandConst = 18
 	GybeInhibit	SeatalkCommandConst = 20
 	CompassOffset	SeatalkCommandConst = 21
@@ -9366,7 +9366,7 @@ func (e SeatalkCommandConst) String() string {
 		case 15:
 			return "Wind Type"
 		case 17:
-			return "Auto Turn"
+			return "Auto Turn (17)"
 		case 18:
 			return "Calibration Lock"
 		case 20:
@@ -10024,7 +10024,7 @@ const (
 	CzoneImportant	SimnetAlarmIDConst = 121
 	CzoneStandard	SimnetAlarmIDConst = 122
 	CzoneWarning	SimnetAlarmIDConst = 123
-	TrueWindShift_2	SimnetAlarmIDConst = 124
+	TrueWindShift124	SimnetAlarmIDConst = 124
 	EvcComError	SimnetAlarmIDConst = 125
 	EvcOverride	SimnetAlarmIDConst = 126
 	HighDriveTemperature	SimnetAlarmIDConst = 127
@@ -10084,7 +10084,7 @@ const (
 	ForwardRange	SimnetAlarmIDConst = 183
 	AlarmSourceMissing	SimnetAlarmIDConst = 245
 	External	SimnetAlarmIDConst = 246
-	EvcComError_2	SimnetAlarmIDConst = 247
+	EvcComError247	SimnetAlarmIDConst = 247
 	WindSensorBatteryLow	SimnetAlarmIDConst = 248
 	GasolineLow	SimnetAlarmIDConst = 266
 	GasolineHigh	SimnetAlarmIDConst = 267
@@ -10317,7 +10317,7 @@ func (e SimnetAlarmIDConst) String() string {
 		case 123:
 			return "CZone warning"
 		case 124:
-			return "True wind shift"
+			return "True wind shift (124)"
 		case 125:
 			return "EVC Com Error"
 		case 126:
@@ -10437,7 +10437,7 @@ func (e SimnetAlarmIDConst) String() string {
 		case 246:
 			return "External"
 		case 247:
-			return "EVC Com Error"
+			return "EVC Com Error (247)"
 		case 248:
 			return "Wind sensor battery low"
 		case 266:
@@ -12552,6 +12552,28 @@ var FusionSettingValueConstMap = map[int]map[int]string{7: {0: "USA",
 }
 
 
+type CzoneCircuitBitmapConst uint32
+const (
+)
+
+func (e CzoneCircuitBitmapConst) GoString() string {return e.String() }
+func (e CzoneCircuitBitmapConst) String() string {
+	switch e {
+	default:
+		return fmt.Sprintf("%s(%d)", "CzoneCircuitBitmapConst", uint32(e))
+	}
+}
+type CzoneStatusBitmapConst uint32
+const (
+)
+
+func (e CzoneStatusBitmapConst) GoString() string {return e.String() }
+func (e CzoneStatusBitmapConst) String() string {
+	switch e {
+	default:
+		return fmt.Sprintf("%s(%d)", "CzoneStatusBitmapConst", uint32(e))
+	}
+}
 type DisabledSatellitesConst uint64
 const (
 	DisableSv1	DisabledSatellitesConst = 0
@@ -13186,6 +13208,23 @@ func (e FusionSystemCapabilityBitfieldConst) String() string {
 		return fmt.Sprintf("%s(%d)", "FusionSystemCapabilityBitfieldConst", uint64(e))
 	}
 }
+type MercuryEngineCapabilityConst uint16
+const (
+	Beacon	MercuryEngineCapabilityConst = 0
+	CruiseControl_2	MercuryEngineCapabilityConst = 1
+)
+
+func (e MercuryEngineCapabilityConst) GoString() string {return e.String() }
+func (e MercuryEngineCapabilityConst) String() string {
+	switch e {
+		case 0:
+			return "Beacon"
+		case 1:
+			return "Cruise Control"
+	default:
+		return fmt.Sprintf("%s(%d)", "MercuryEngineCapabilityConst", uint16(e))
+	}
+}
 type SimnetAlertBitfieldConst uint64
 const (
 	NoGPSFix_2	SimnetAlertBitfieldConst = 0
@@ -13212,7 +13251,7 @@ const (
 	RudderLimit_4	SimnetAlertBitfieldConst = 42
 	DriveComputerMissing_2	SimnetAlertBitfieldConst = 44
 	DriveReadyMissing_2	SimnetAlertBitfieldConst = 46
-	EvcComError_3	SimnetAlertBitfieldConst = 48
+	EvcComError_2	SimnetAlertBitfieldConst = 48
 	EvcOverride_2	SimnetAlertBitfieldConst = 50
 	LowCANBusVoltage_2	SimnetAlertBitfieldConst = 52
 	CANBusSupplyOverload_2	SimnetAlertBitfieldConst = 54

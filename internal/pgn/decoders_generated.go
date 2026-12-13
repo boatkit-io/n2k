@@ -2101,10 +2101,10 @@ func DecodeBepMarineCzoneCircuitStatus(Info publicpgn.MessageInfo, stream *DataS
     } else {
         val.Type = v
     }
-    if v, err := stream.readBinaryData(32); err != nil {
+    if v, err := stream.readLookupField(32); err != nil {
         return nil, fmt.Errorf("parse failed for BepMarineCzoneCircuitStatus-Bitmap: %w", err)
     } else {
-        val.Bitmap = v
+        val.Bitmap = publicpgn.CzoneCircuitBitmapConst(v)
     }
 
     return val, nil
@@ -2570,7 +2570,7 @@ func DecodeSeatalkAlarm(Info publicpgn.MessageInfo, stream *DataStream) (any, er
     } else {
         val.AlarmGroup = publicpgn.SeatalkAlarmGroupConst(v)
     }
-    if v, err := stream.readBinaryData(16); err != nil {
+    if v, err := ReadRaw[uint16](stream, &fieldSpec_SeatalkAlarm_AlarmPriority); err != nil {
         return nil, fmt.Errorf("parse failed for SeatalkAlarm-AlarmPriority: %w", err)
     } else {
         val.AlarmPriority = v
@@ -3435,10 +3435,10 @@ func DecodeBepMarineCzone65301(Info publicpgn.MessageInfo, stream *DataStream) (
     } else {
         val.Field3 = v
     }
-    if v, err := stream.readBinaryData(32); err != nil {
+    if v, err := stream.readLookupField(32); err != nil {
         return nil, fmt.Errorf("parse failed for BepMarineCzone65301-StatusBitmap: %w", err)
     } else {
-        val.StatusBitmap = v
+        val.StatusBitmap = publicpgn.CzoneStatusBitmapConst(v)
     }
 
     return val, nil
@@ -5080,7 +5080,7 @@ func DecodeSeatalkPilotMode(Info publicpgn.MessageInfo, stream *DataStream) (any
     } else {
         val.PilotMode = publicpgn.SeatalkPilotMode16Const(v)
     }
-    if v, err := stream.readBinaryData(16); err != nil {
+    if v, err := ReadRaw[uint16](stream, &fieldSpec_SeatalkPilotMode_SubMode); err != nil {
         return nil, fmt.Errorf("parse failed for SeatalkPilotMode-SubMode: %w", err)
     } else {
         val.SubMode = v
@@ -7436,7 +7436,7 @@ func DecodeSeatalk1PilotMode(Info publicpgn.MessageInfo, stream *DataStream) (an
     } else {
         val.SubMode = v
     }
-    if v, err := stream.readBinaryData(8); err != nil {
+    if v, err := ReadRaw[int8](stream, &fieldSpec_Seatalk1PilotMode_PilotModeData); err != nil {
         return nil, fmt.Errorf("parse failed for Seatalk1PilotMode-PilotModeData: %w", err)
     } else {
         val.PilotModeData = v
@@ -13230,7 +13230,7 @@ func DecodeWindlassControlStatus(Info publicpgn.MessageInfo, stream *DataStream)
         val.SpeedControlType = publicpgn.SpeedTypeConst(v)
     }
     stream.skipBits(2)
-    if v, err := stream.readBinaryData(8); err != nil {
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_WindlassControlStatus_SpeedControl); err != nil {
         return nil, fmt.Errorf("parse failed for WindlassControlStatus-SpeedControl: %w", err)
     } else {
         val.SpeedControl = v
@@ -22303,6 +22303,7 @@ func DecodeFurunoSensorSetup(Info publicpgn.MessageInfo, stream *DataStream) (an
     } else {
         val.AirTemperatureOffset = nullableUnit(units.Kelvin, v, units.NewTemperature)
     }
+    stream.skipBits(16)
 
     return val, nil
 }
@@ -22903,6 +22904,7 @@ func DecodeFusionVersions(Info publicpgn.MessageInfo, stream *DataStream) (any, 
     } else {
         val.BuildNumber = v
     }
+    stream.skipBits(8)
 
     return val, nil
 }
@@ -23690,6 +23692,7 @@ func DecodeFusionTrackPosition(Info publicpgn.MessageInfo, stream *DataStream) (
     } else {
         val.Progress = v
     }
+    stream.skipBits(8)
 
     return val, nil
 }
@@ -26049,100 +26052,99 @@ func DecodeNavicoUdbDatabaseShortReport5(Info publicpgn.MessageInfo, stream *Dat
 
     return val, nil
 }
-func DecodeNavicoUdbDatabaseObjectDump(Info publicpgn.MessageInfo, stream *DataStream) (any, error) {
+func DecodeNavicoUdbDatabaseSettingsDump(Info publicpgn.MessageInfo, stream *DataStream) (any, error) {
 
     var valueLength uint16 = 0
-    var val publicpgn.NavicoUdbDatabaseObjectDump
+    var val publicpgn.NavicoUdbDatabaseSettingsDump
     val.Info = Info
     if v, err := stream.readLookupField(11); err != nil {
-        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-ManufacturerCode: %w", err)
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseSettingsDump-ManufacturerCode: %w", err)
     } else {
         val.ManufacturerCode = publicpgn.ManufacturerCodeConst(v)
         if v != 275 {
-            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseObjectDump-ManufacturerCode: Expected %d != %d", 275, v)
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseSettingsDump-ManufacturerCode: Expected %d != %d", 275, v)
         }
     }
     stream.skipBits(2)
     if v, err := stream.readLookupField(3); err != nil {
-        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-IndustryCode: %w", err)
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseSettingsDump-IndustryCode: %w", err)
     } else {
         val.IndustryCode = publicpgn.IndustryCodeConst(v)
         if v != 4 {
-            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseObjectDump-IndustryCode: Expected %d != %d", 4, v)
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseSettingsDump-IndustryCode: Expected %d != %d", 4, v)
         }
     }
-    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseObjectDump_Marker); err != nil {
-        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-Marker: %w", err)
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseSettingsDump_Marker); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseSettingsDump-Marker: %w", err)
     } else {
         val.Marker = v
     }
-    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseObjectDump_Command); err != nil {
-        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-Command: %w", err)
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseSettingsDump_Command); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseSettingsDump-Command: %w", err)
     } else {
         val.Command = v
         if v != nil && *v != 6 {
-            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseObjectDump-Command: Expected %d != %d", 6, *v)
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseSettingsDump-Command: Expected %d != %d", 6, *v)
         }
     }
     stream.skipBits(2)
-    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseObjectDump_Address); err != nil {
-        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-Address: %w", err)
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseSettingsDump_Address); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseSettingsDump-Address: %w", err)
     } else {
         val.Address = v
     }
-    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseObjectDump_Section); err != nil {
-        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-Section: %w", err)
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseSettingsDump_Section); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseSettingsDump-Section: %w", err)
     } else {
         val.Section = v
+        if v != nil && *v != 10 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseSettingsDump-Section: Expected %d != %d", 10, *v)
+        }
     }
-    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseObjectDump_Item); err != nil {
-        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-Item: %w", err)
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseSettingsDump_Item); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseSettingsDump-Item: %w", err)
     } else {
         val.Item = v
     }
-    if v, err := ReadRaw[uint16](stream, &fieldSpec_NavicoUdbDatabaseObjectDump_ObjectValue); err != nil {
-        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-ObjectValue: %w", err)
+    if v, err := ReadRaw[uint16](stream, &fieldSpec_NavicoUdbDatabaseSettingsDump_ObjectValue); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseSettingsDump-ObjectValue: %w", err)
     } else {
         val.ObjectValue = v
     }
     if v, err := stream.readBinaryData(24); err != nil {
-        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-Sub: %w", err)
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseSettingsDump-Sub: %w", err)
     } else {
         val.Sub = v
     }
-    if v, err := ReadRaw[uint16](stream, &fieldSpec_NavicoUdbDatabaseObjectDump_Token); err != nil {
-        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-Token: %w", err)
+    if v, err := ReadRaw[uint16](stream, &fieldSpec_NavicoUdbDatabaseSettingsDump_Token); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseSettingsDump-Token: %w", err)
     } else {
         val.Token = v
     }
     // decode repeating fields
-     val.Repeating1 = make([]publicpgn.NavicoUdbDatabaseObjectDumpRepeating1, 0)
+     val.Repeating1 = make([]publicpgn.NavicoUdbDatabaseSettingsDumpRepeating1, 0)
      if stream.isEOF() {
         return val, nil
     }
     for {
-        var rep publicpgn.NavicoUdbDatabaseObjectDumpRepeating1
+        var rep publicpgn.NavicoUdbDatabaseSettingsDumpRepeating1
         valueLength = 0
-        if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseObjectDump_Length); err != nil {
-            return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-Length: %w", err)
+        if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseSettingsDump_Flag); err != nil {
+            return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseSettingsDump-Flag: %w", err)
+        } else {
+            rep.Flag = v
+	        }
+        stream.skipBits(8)
+        if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseSettingsDump_Length); err != nil {
+            return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseSettingsDump-Length: %w", err)
         } else {
             rep.Length = v
 	            if v != nil {
 	                valueLength = uint16(*v) * 8
 	            }
 	        }
-        if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseObjectDump_Class); err != nil {
-            return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-Class: %w", err)
-        } else {
-            rep.Class = v
-	        }
-        if v, err := stream.readLookupField(16); err != nil {
-            return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-DataType: %w", err)
-        } else {
-            rep.DataType = publicpgn.NavicoDataTypeConst(v)
-	        }
         if v, err := stream.readBinaryData(valueLength); err != nil {
-            return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-Value: %w", err)
+            return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseSettingsDump-Value: %w", err)
         } else {
             rep.Value = v
 	        }
@@ -26440,6 +26442,116 @@ func DecodeBepMarineProprietaryPgn130822(Info publicpgn.MessageInfo, stream *Dat
 
     return val, nil
 }
+func DecodeNavicoUdbDatabaseTableDump11(Info publicpgn.MessageInfo, stream *DataStream) (any, error) {
+
+    var val publicpgn.NavicoUdbDatabaseTableDump11
+    val.Info = Info
+    if v, err := stream.readLookupField(11); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump11-ManufacturerCode: %w", err)
+    } else {
+        val.ManufacturerCode = publicpgn.ManufacturerCodeConst(v)
+        if v != 275 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseTableDump11-ManufacturerCode: Expected %d != %d", 275, v)
+        }
+    }
+    stream.skipBits(2)
+    if v, err := stream.readLookupField(3); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump11-IndustryCode: %w", err)
+    } else {
+        val.IndustryCode = publicpgn.IndustryCodeConst(v)
+        if v != 4 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseTableDump11-IndustryCode: Expected %d != %d", 4, v)
+        }
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump11_Marker); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump11-Marker: %w", err)
+    } else {
+        val.Marker = v
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump11_Command); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump11-Command: %w", err)
+    } else {
+        val.Command = v
+        if v != nil && *v != 6 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseTableDump11-Command: Expected %d != %d", 6, *v)
+        }
+    }
+    stream.skipBits(2)
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump11_Address); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump11-Address: %w", err)
+    } else {
+        val.Address = v
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump11_Section); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump11-Section: %w", err)
+    } else {
+        val.Section = v
+        if v != nil && *v != 11 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseTableDump11-Section: Expected %d != %d", 11, *v)
+        }
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump11_Item); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump11-Item: %w", err)
+    } else {
+        val.Item = v
+    }
+    if v, err := ReadRaw[uint16](stream, &fieldSpec_NavicoUdbDatabaseTableDump11_ObjectValue); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump11-ObjectValue: %w", err)
+    } else {
+        val.ObjectValue = v
+    }
+    if v, err := stream.readBinaryData(24); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump11-Sub: %w", err)
+    } else {
+        val.Sub = v
+    }
+    if v, err := ReadRaw[uint16](stream, &fieldSpec_NavicoUdbDatabaseTableDump11_Token); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump11-Token: %w", err)
+    } else {
+        val.Token = v
+    }
+    // decode repeating fields
+     val.Repeating1 = make([]publicpgn.NavicoUdbDatabaseTableDump11Repeating1, 0)
+     if stream.isEOF() {
+        return val, nil
+    }
+    for {
+        var rep publicpgn.NavicoUdbDatabaseTableDump11Repeating1
+        var childCount uint16
+        if v, err := ReadRaw[uint16](stream, &fieldSpec_NavicoUdbDatabaseTableDump11_Count); err != nil {
+            return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump11-Count: %w", err)
+        } else {
+            rep.Count = v
+            if v == nil {
+                return nil, fmt.Errorf("missing nested repeat count for NavicoUdbDatabaseTableDump11-Count")
+            }
+            childCount = uint16(*v)
+	        }
+        if int(childCount)*40 > int(stream.remainingLength()) {
+            return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump11: truncated nested repeat with %d records", childCount)
+        }
+        for range childCount {
+            var child publicpgn.NavicoUdbDatabaseTableDump11Repeating2
+            if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump11_Length); err != nil {
+                return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump11-Length: %w", err)
+            } else {
+                child.Length = v
+            }
+            if v, err := stream.readFloat32(); err != nil {
+                return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump11-Value: %w", err)
+            } else {
+                child.Value = v
+            }
+            rep.Repeating2 = append(rep.Repeating2, child)
+        }
+        val.Repeating1 = append(val.Repeating1, rep)
+        if stream.isEOF() {
+          break
+        }
+   }
+
+    return val, nil
+}
 func DecodeMercuryEngineTelemetryLowSpeed(Info publicpgn.MessageInfo, stream *DataStream) (any, error) {
 
     var val publicpgn.MercuryEngineTelemetryLowSpeed
@@ -26491,6 +26603,661 @@ func DecodeMercuryEngineTelemetryLowSpeed(Info publicpgn.MessageInfo, stream *Da
     } else {
         val.EngineState = v
     }
+
+    return val, nil
+}
+func DecodeNavicoUdbDatabaseTableDump12(Info publicpgn.MessageInfo, stream *DataStream) (any, error) {
+
+    var val publicpgn.NavicoUdbDatabaseTableDump12
+    val.Info = Info
+    if v, err := stream.readLookupField(11); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump12-ManufacturerCode: %w", err)
+    } else {
+        val.ManufacturerCode = publicpgn.ManufacturerCodeConst(v)
+        if v != 275 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseTableDump12-ManufacturerCode: Expected %d != %d", 275, v)
+        }
+    }
+    stream.skipBits(2)
+    if v, err := stream.readLookupField(3); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump12-IndustryCode: %w", err)
+    } else {
+        val.IndustryCode = publicpgn.IndustryCodeConst(v)
+        if v != 4 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseTableDump12-IndustryCode: Expected %d != %d", 4, v)
+        }
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump12_Marker); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump12-Marker: %w", err)
+    } else {
+        val.Marker = v
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump12_Command); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump12-Command: %w", err)
+    } else {
+        val.Command = v
+        if v != nil && *v != 6 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseTableDump12-Command: Expected %d != %d", 6, *v)
+        }
+    }
+    stream.skipBits(2)
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump12_Address); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump12-Address: %w", err)
+    } else {
+        val.Address = v
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump12_Section); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump12-Section: %w", err)
+    } else {
+        val.Section = v
+        if v != nil && *v != 12 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseTableDump12-Section: Expected %d != %d", 12, *v)
+        }
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump12_Item); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump12-Item: %w", err)
+    } else {
+        val.Item = v
+    }
+    if v, err := ReadRaw[uint16](stream, &fieldSpec_NavicoUdbDatabaseTableDump12_ObjectValue); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump12-ObjectValue: %w", err)
+    } else {
+        val.ObjectValue = v
+    }
+    if v, err := stream.readBinaryData(24); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump12-Sub: %w", err)
+    } else {
+        val.Sub = v
+    }
+    if v, err := ReadRaw[uint16](stream, &fieldSpec_NavicoUdbDatabaseTableDump12_Token); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump12-Token: %w", err)
+    } else {
+        val.Token = v
+    }
+    // decode repeating fields
+     val.Repeating1 = make([]publicpgn.NavicoUdbDatabaseTableDump12Repeating1, 0)
+     if stream.isEOF() {
+        return val, nil
+    }
+    for {
+        var rep publicpgn.NavicoUdbDatabaseTableDump12Repeating1
+        var childCount uint16
+        if v, err := ReadRaw[uint16](stream, &fieldSpec_NavicoUdbDatabaseTableDump12_Count); err != nil {
+            return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump12-Count: %w", err)
+        } else {
+            rep.Count = v
+            if v == nil {
+                return nil, fmt.Errorf("missing nested repeat count for NavicoUdbDatabaseTableDump12-Count")
+            }
+            childCount = uint16(*v)
+	        }
+        if int(childCount)*40 > int(stream.remainingLength()) {
+            return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump12: truncated nested repeat with %d records", childCount)
+        }
+        for range childCount {
+            var child publicpgn.NavicoUdbDatabaseTableDump12Repeating2
+            if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump12_Length); err != nil {
+                return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump12-Length: %w", err)
+            } else {
+                child.Length = v
+            }
+            if v, err := stream.readFloat32(); err != nil {
+                return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump12-Value: %w", err)
+            } else {
+                child.Value = v
+            }
+            rep.Repeating2 = append(rep.Repeating2, child)
+        }
+        val.Repeating1 = append(val.Repeating1, rep)
+        if stream.isEOF() {
+          break
+        }
+   }
+
+    return val, nil
+}
+func DecodeNavicoUdbDatabaseTableDump13(Info publicpgn.MessageInfo, stream *DataStream) (any, error) {
+
+    var val publicpgn.NavicoUdbDatabaseTableDump13
+    val.Info = Info
+    if v, err := stream.readLookupField(11); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump13-ManufacturerCode: %w", err)
+    } else {
+        val.ManufacturerCode = publicpgn.ManufacturerCodeConst(v)
+        if v != 275 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseTableDump13-ManufacturerCode: Expected %d != %d", 275, v)
+        }
+    }
+    stream.skipBits(2)
+    if v, err := stream.readLookupField(3); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump13-IndustryCode: %w", err)
+    } else {
+        val.IndustryCode = publicpgn.IndustryCodeConst(v)
+        if v != 4 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseTableDump13-IndustryCode: Expected %d != %d", 4, v)
+        }
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump13_Marker); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump13-Marker: %w", err)
+    } else {
+        val.Marker = v
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump13_Command); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump13-Command: %w", err)
+    } else {
+        val.Command = v
+        if v != nil && *v != 6 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseTableDump13-Command: Expected %d != %d", 6, *v)
+        }
+    }
+    stream.skipBits(2)
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump13_Address); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump13-Address: %w", err)
+    } else {
+        val.Address = v
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump13_Section); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump13-Section: %w", err)
+    } else {
+        val.Section = v
+        if v != nil && *v != 13 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseTableDump13-Section: Expected %d != %d", 13, *v)
+        }
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump13_Item); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump13-Item: %w", err)
+    } else {
+        val.Item = v
+    }
+    if v, err := ReadRaw[uint16](stream, &fieldSpec_NavicoUdbDatabaseTableDump13_ObjectValue); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump13-ObjectValue: %w", err)
+    } else {
+        val.ObjectValue = v
+    }
+    if v, err := stream.readBinaryData(24); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump13-Sub: %w", err)
+    } else {
+        val.Sub = v
+    }
+    if v, err := ReadRaw[uint16](stream, &fieldSpec_NavicoUdbDatabaseTableDump13_Token); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump13-Token: %w", err)
+    } else {
+        val.Token = v
+    }
+    // decode repeating fields
+     val.Repeating1 = make([]publicpgn.NavicoUdbDatabaseTableDump13Repeating1, 0)
+     if stream.isEOF() {
+        return val, nil
+    }
+    for {
+        var rep publicpgn.NavicoUdbDatabaseTableDump13Repeating1
+        var childCount uint16
+        if v, err := ReadRaw[uint16](stream, &fieldSpec_NavicoUdbDatabaseTableDump13_Count); err != nil {
+            return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump13-Count: %w", err)
+        } else {
+            rep.Count = v
+            if v == nil {
+                return nil, fmt.Errorf("missing nested repeat count for NavicoUdbDatabaseTableDump13-Count")
+            }
+            childCount = uint16(*v)
+	        }
+        if int(childCount)*40 > int(stream.remainingLength()) {
+            return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump13: truncated nested repeat with %d records", childCount)
+        }
+        for range childCount {
+            var child publicpgn.NavicoUdbDatabaseTableDump13Repeating2
+            if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump13_Length); err != nil {
+                return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump13-Length: %w", err)
+            } else {
+                child.Length = v
+            }
+            if v, err := stream.readFloat32(); err != nil {
+                return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump13-Value: %w", err)
+            } else {
+                child.Value = v
+            }
+            rep.Repeating2 = append(rep.Repeating2, child)
+        }
+        val.Repeating1 = append(val.Repeating1, rep)
+        if stream.isEOF() {
+          break
+        }
+   }
+
+    return val, nil
+}
+func DecodeNavicoUdbDatabaseTableDump14(Info publicpgn.MessageInfo, stream *DataStream) (any, error) {
+
+    var val publicpgn.NavicoUdbDatabaseTableDump14
+    val.Info = Info
+    if v, err := stream.readLookupField(11); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump14-ManufacturerCode: %w", err)
+    } else {
+        val.ManufacturerCode = publicpgn.ManufacturerCodeConst(v)
+        if v != 275 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseTableDump14-ManufacturerCode: Expected %d != %d", 275, v)
+        }
+    }
+    stream.skipBits(2)
+    if v, err := stream.readLookupField(3); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump14-IndustryCode: %w", err)
+    } else {
+        val.IndustryCode = publicpgn.IndustryCodeConst(v)
+        if v != 4 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseTableDump14-IndustryCode: Expected %d != %d", 4, v)
+        }
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump14_Marker); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump14-Marker: %w", err)
+    } else {
+        val.Marker = v
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump14_Command); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump14-Command: %w", err)
+    } else {
+        val.Command = v
+        if v != nil && *v != 6 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseTableDump14-Command: Expected %d != %d", 6, *v)
+        }
+    }
+    stream.skipBits(2)
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump14_Address); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump14-Address: %w", err)
+    } else {
+        val.Address = v
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump14_Section); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump14-Section: %w", err)
+    } else {
+        val.Section = v
+        if v != nil && *v != 14 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseTableDump14-Section: Expected %d != %d", 14, *v)
+        }
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump14_Item); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump14-Item: %w", err)
+    } else {
+        val.Item = v
+    }
+    if v, err := ReadRaw[uint16](stream, &fieldSpec_NavicoUdbDatabaseTableDump14_ObjectValue); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump14-ObjectValue: %w", err)
+    } else {
+        val.ObjectValue = v
+    }
+    if v, err := stream.readBinaryData(24); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump14-Sub: %w", err)
+    } else {
+        val.Sub = v
+    }
+    if v, err := ReadRaw[uint16](stream, &fieldSpec_NavicoUdbDatabaseTableDump14_Token); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump14-Token: %w", err)
+    } else {
+        val.Token = v
+    }
+    // decode repeating fields
+     val.Repeating1 = make([]publicpgn.NavicoUdbDatabaseTableDump14Repeating1, 0)
+     if stream.isEOF() {
+        return val, nil
+    }
+    for {
+        var rep publicpgn.NavicoUdbDatabaseTableDump14Repeating1
+        var childCount uint16
+        if v, err := ReadRaw[uint16](stream, &fieldSpec_NavicoUdbDatabaseTableDump14_Count); err != nil {
+            return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump14-Count: %w", err)
+        } else {
+            rep.Count = v
+            if v == nil {
+                return nil, fmt.Errorf("missing nested repeat count for NavicoUdbDatabaseTableDump14-Count")
+            }
+            childCount = uint16(*v)
+	        }
+        if int(childCount)*40 > int(stream.remainingLength()) {
+            return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump14: truncated nested repeat with %d records", childCount)
+        }
+        for range childCount {
+            var child publicpgn.NavicoUdbDatabaseTableDump14Repeating2
+            if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump14_Length); err != nil {
+                return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump14-Length: %w", err)
+            } else {
+                child.Length = v
+            }
+            if v, err := stream.readFloat32(); err != nil {
+                return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump14-Value: %w", err)
+            } else {
+                child.Value = v
+            }
+            rep.Repeating2 = append(rep.Repeating2, child)
+        }
+        val.Repeating1 = append(val.Repeating1, rep)
+        if stream.isEOF() {
+          break
+        }
+   }
+
+    return val, nil
+}
+func DecodeNavicoUdbDatabaseTableDump15(Info publicpgn.MessageInfo, stream *DataStream) (any, error) {
+
+    var val publicpgn.NavicoUdbDatabaseTableDump15
+    val.Info = Info
+    if v, err := stream.readLookupField(11); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump15-ManufacturerCode: %w", err)
+    } else {
+        val.ManufacturerCode = publicpgn.ManufacturerCodeConst(v)
+        if v != 275 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseTableDump15-ManufacturerCode: Expected %d != %d", 275, v)
+        }
+    }
+    stream.skipBits(2)
+    if v, err := stream.readLookupField(3); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump15-IndustryCode: %w", err)
+    } else {
+        val.IndustryCode = publicpgn.IndustryCodeConst(v)
+        if v != 4 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseTableDump15-IndustryCode: Expected %d != %d", 4, v)
+        }
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump15_Marker); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump15-Marker: %w", err)
+    } else {
+        val.Marker = v
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump15_Command); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump15-Command: %w", err)
+    } else {
+        val.Command = v
+        if v != nil && *v != 6 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseTableDump15-Command: Expected %d != %d", 6, *v)
+        }
+    }
+    stream.skipBits(2)
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump15_Address); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump15-Address: %w", err)
+    } else {
+        val.Address = v
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump15_Section); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump15-Section: %w", err)
+    } else {
+        val.Section = v
+        if v != nil && *v != 15 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseTableDump15-Section: Expected %d != %d", 15, *v)
+        }
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump15_Item); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump15-Item: %w", err)
+    } else {
+        val.Item = v
+    }
+    if v, err := ReadRaw[uint16](stream, &fieldSpec_NavicoUdbDatabaseTableDump15_ObjectValue); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump15-ObjectValue: %w", err)
+    } else {
+        val.ObjectValue = v
+    }
+    if v, err := stream.readBinaryData(24); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump15-Sub: %w", err)
+    } else {
+        val.Sub = v
+    }
+    if v, err := ReadRaw[uint16](stream, &fieldSpec_NavicoUdbDatabaseTableDump15_Token); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump15-Token: %w", err)
+    } else {
+        val.Token = v
+    }
+    // decode repeating fields
+     val.Repeating1 = make([]publicpgn.NavicoUdbDatabaseTableDump15Repeating1, 0)
+     if stream.isEOF() {
+        return val, nil
+    }
+    for {
+        var rep publicpgn.NavicoUdbDatabaseTableDump15Repeating1
+        var childCount uint16
+        if v, err := ReadRaw[uint16](stream, &fieldSpec_NavicoUdbDatabaseTableDump15_Count); err != nil {
+            return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump15-Count: %w", err)
+        } else {
+            rep.Count = v
+            if v == nil {
+                return nil, fmt.Errorf("missing nested repeat count for NavicoUdbDatabaseTableDump15-Count")
+            }
+            childCount = uint16(*v)
+	        }
+        if int(childCount)*40 > int(stream.remainingLength()) {
+            return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump15: truncated nested repeat with %d records", childCount)
+        }
+        for range childCount {
+            var child publicpgn.NavicoUdbDatabaseTableDump15Repeating2
+            if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump15_Length); err != nil {
+                return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump15-Length: %w", err)
+            } else {
+                child.Length = v
+            }
+            if v, err := stream.readFloat32(); err != nil {
+                return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump15-Value: %w", err)
+            } else {
+                child.Value = v
+            }
+            rep.Repeating2 = append(rep.Repeating2, child)
+        }
+        val.Repeating1 = append(val.Repeating1, rep)
+        if stream.isEOF() {
+          break
+        }
+   }
+
+    return val, nil
+}
+func DecodeNavicoUdbDatabaseTableDump18(Info publicpgn.MessageInfo, stream *DataStream) (any, error) {
+
+    var val publicpgn.NavicoUdbDatabaseTableDump18
+    val.Info = Info
+    if v, err := stream.readLookupField(11); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump18-ManufacturerCode: %w", err)
+    } else {
+        val.ManufacturerCode = publicpgn.ManufacturerCodeConst(v)
+        if v != 275 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseTableDump18-ManufacturerCode: Expected %d != %d", 275, v)
+        }
+    }
+    stream.skipBits(2)
+    if v, err := stream.readLookupField(3); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump18-IndustryCode: %w", err)
+    } else {
+        val.IndustryCode = publicpgn.IndustryCodeConst(v)
+        if v != 4 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseTableDump18-IndustryCode: Expected %d != %d", 4, v)
+        }
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump18_Marker); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump18-Marker: %w", err)
+    } else {
+        val.Marker = v
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump18_Command); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump18-Command: %w", err)
+    } else {
+        val.Command = v
+        if v != nil && *v != 6 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseTableDump18-Command: Expected %d != %d", 6, *v)
+        }
+    }
+    stream.skipBits(2)
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump18_Address); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump18-Address: %w", err)
+    } else {
+        val.Address = v
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump18_Section); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump18-Section: %w", err)
+    } else {
+        val.Section = v
+        if v != nil && *v != 18 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseTableDump18-Section: Expected %d != %d", 18, *v)
+        }
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump18_Item); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump18-Item: %w", err)
+    } else {
+        val.Item = v
+    }
+    if v, err := ReadRaw[uint16](stream, &fieldSpec_NavicoUdbDatabaseTableDump18_ObjectValue); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump18-ObjectValue: %w", err)
+    } else {
+        val.ObjectValue = v
+    }
+    if v, err := stream.readBinaryData(24); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump18-Sub: %w", err)
+    } else {
+        val.Sub = v
+    }
+    if v, err := ReadRaw[uint16](stream, &fieldSpec_NavicoUdbDatabaseTableDump18_Token); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump18-Token: %w", err)
+    } else {
+        val.Token = v
+    }
+    // decode repeating fields
+     val.Repeating1 = make([]publicpgn.NavicoUdbDatabaseTableDump18Repeating1, 0)
+     if stream.isEOF() {
+        return val, nil
+    }
+    for {
+        var rep publicpgn.NavicoUdbDatabaseTableDump18Repeating1
+        var childCount uint16
+        if v, err := ReadRaw[uint16](stream, &fieldSpec_NavicoUdbDatabaseTableDump18_Count); err != nil {
+            return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump18-Count: %w", err)
+        } else {
+            rep.Count = v
+            if v == nil {
+                return nil, fmt.Errorf("missing nested repeat count for NavicoUdbDatabaseTableDump18-Count")
+            }
+            childCount = uint16(*v)
+	        }
+        if int(childCount)*40 > int(stream.remainingLength()) {
+            return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump18: truncated nested repeat with %d records", childCount)
+        }
+        for range childCount {
+            var child publicpgn.NavicoUdbDatabaseTableDump18Repeating2
+            if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseTableDump18_Length); err != nil {
+                return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump18-Length: %w", err)
+            } else {
+                child.Length = v
+            }
+            if v, err := stream.readFloat32(); err != nil {
+                return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseTableDump18-Value: %w", err)
+            } else {
+                child.Value = v
+            }
+            rep.Repeating2 = append(rep.Repeating2, child)
+        }
+        val.Repeating1 = append(val.Repeating1, rep)
+        if stream.isEOF() {
+          break
+        }
+   }
+
+    return val, nil
+}
+func DecodeNavicoUdbDatabaseObjectDump(Info publicpgn.MessageInfo, stream *DataStream) (any, error) {
+
+    var valueLength uint16 = 0
+    var val publicpgn.NavicoUdbDatabaseObjectDump
+    val.Info = Info
+    if v, err := stream.readLookupField(11); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-ManufacturerCode: %w", err)
+    } else {
+        val.ManufacturerCode = publicpgn.ManufacturerCodeConst(v)
+        if v != 275 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseObjectDump-ManufacturerCode: Expected %d != %d", 275, v)
+        }
+    }
+    stream.skipBits(2)
+    if v, err := stream.readLookupField(3); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-IndustryCode: %w", err)
+    } else {
+        val.IndustryCode = publicpgn.IndustryCodeConst(v)
+        if v != 4 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseObjectDump-IndustryCode: Expected %d != %d", 4, v)
+        }
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseObjectDump_Marker); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-Marker: %w", err)
+    } else {
+        val.Marker = v
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseObjectDump_Command); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-Command: %w", err)
+    } else {
+        val.Command = v
+        if v != nil && *v != 6 {
+            return nil, fmt.Errorf("match failed for NavicoUdbDatabaseObjectDump-Command: Expected %d != %d", 6, *v)
+        }
+    }
+    stream.skipBits(2)
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseObjectDump_Address); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-Address: %w", err)
+    } else {
+        val.Address = v
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseObjectDump_Section); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-Section: %w", err)
+    } else {
+        val.Section = v
+    }
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseObjectDump_Item); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-Item: %w", err)
+    } else {
+        val.Item = v
+    }
+    if v, err := ReadRaw[uint16](stream, &fieldSpec_NavicoUdbDatabaseObjectDump_ObjectValue); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-ObjectValue: %w", err)
+    } else {
+        val.ObjectValue = v
+    }
+    if v, err := stream.readBinaryData(24); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-Sub: %w", err)
+    } else {
+        val.Sub = v
+    }
+    if v, err := ReadRaw[uint16](stream, &fieldSpec_NavicoUdbDatabaseObjectDump_Token); err != nil {
+        return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-Token: %w", err)
+    } else {
+        val.Token = v
+    }
+    // decode repeating fields
+     val.Repeating1 = make([]publicpgn.NavicoUdbDatabaseObjectDumpRepeating1, 0)
+     if stream.isEOF() {
+        return val, nil
+    }
+    for {
+        var rep publicpgn.NavicoUdbDatabaseObjectDumpRepeating1
+        valueLength = 0
+        if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseObjectDump_Length); err != nil {
+            return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-Length: %w", err)
+        } else {
+            rep.Length = v
+	            if v != nil {
+	                valueLength = uint16(*v) * 8
+	            }
+	        }
+        if v, err := ReadRaw[uint8](stream, &fieldSpec_NavicoUdbDatabaseObjectDump_Class); err != nil {
+            return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-Class: %w", err)
+        } else {
+            rep.Class = v
+	        }
+        if v, err := stream.readLookupField(16); err != nil {
+            return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-DataType: %w", err)
+        } else {
+            rep.DataType = publicpgn.NavicoDataTypeConst(v)
+	        }
+        if v, err := stream.readBinaryData(valueLength); err != nil {
+            return nil, fmt.Errorf("parse failed for NavicoUdbDatabaseObjectDump-Value: %w", err)
+        } else {
+            rep.Value = v
+	        }
+        val.Repeating1 = append(val.Repeating1, rep)
+        if stream.isEOF() {
+          break
+        }
+   }
 
     return val, nil
 }
@@ -27716,20 +28483,20 @@ func DecodeMercuryEngineStatus(Info publicpgn.MessageInfo, stream *DataStream) (
     } else {
         val.FieldA = v
     }
-    if v, err := stream.readBinaryData(4); err != nil {
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_MercuryEngineStatus_SubHelm); err != nil {
         return nil, fmt.Errorf("parse failed for MercuryEngineStatus-SubHelm: %w", err)
     } else {
         val.SubHelm = v
     }
-    if v, err := stream.readBinaryData(4); err != nil {
+    if v, err := ReadRaw[uint8](stream, &fieldSpec_MercuryEngineStatus_Helm); err != nil {
         return nil, fmt.Errorf("parse failed for MercuryEngineStatus-Helm: %w", err)
     } else {
         val.Helm = v
     }
-    if v, err := stream.readBinaryData(8); err != nil {
+    if v, err := stream.readLookupField(8); err != nil {
         return nil, fmt.Errorf("parse failed for MercuryEngineStatus-Capabilities: %w", err)
     } else {
-        val.Capabilities = v
+        val.Capabilities = publicpgn.MercuryEngineCapabilityConst(v)
     }
 
     return val, nil

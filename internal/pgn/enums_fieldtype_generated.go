@@ -917,9 +917,33 @@ var SimnetKeyValueConstMap = map[int]FieldSpec{0: {
 		BitLength: 0,
 		Resolution: 0.0001,
 		},
+3: {
+		BitLength: 0,
+		Resolution: 0.0001,
+		},
+6: {
+		BitLength: 0,
+		Resolution: 0.01,
+		},
 41: {
 		BitLength: 0,
 		Resolution: 60,
+		},
+49: {
+		BitLength: 0,
+		Resolution: 0.0001,
+		},
+51: {
+		BitLength: 0,
+		Resolution: 100,
+		},
+57: {
+		BitLength: 0,
+		Resolution: 0.0001,
+		},
+58: {
+		BitLength: 0,
+		Resolution: 0.01,
 		},
 260: {
 		BitLength: 0,
@@ -1038,6 +1062,10 @@ var SimnetKeyValueConstMap = map[int]FieldSpec{0: {
 		Resolution: 0,
 		},
 5174: {
+		BitLength: 0,
+		Resolution: 0,
+		},
+6144: {
 		BitLength: 0,
 		Resolution: 0,
 		},
@@ -1180,6 +1208,18 @@ var VictronVregConstMap = map[int]FieldSpec{260: {
 548: {
 		BitLength: 0,
 		Resolution: 0.1,
+		},
+564: {
+		BitLength: 0,
+		Resolution: 0.01,
+		},
+569: {
+		BitLength: 0,
+		Resolution: 0.01,
+		},
+574: {
+		BitLength: 0,
+		Resolution: 0.01,
 		},
 768: {
 		BitLength: 0,
@@ -1504,6 +1544,18 @@ var VictronVregConstMap = map[int]FieldSpec{260: {
 8220: {
 		BitLength: 0,
 		Resolution: 0.001,
+		},
+8724: {
+		BitLength: 0,
+		Resolution: 0.01,
+		},
+8729: {
+		BitLength: 0,
+		Resolution: 0.01,
+		},
+8734: {
+		BitLength: 0,
+		Resolution: 0.01,
 		},
 60781: {
 		BitLength: 0,
